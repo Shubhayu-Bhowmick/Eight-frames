@@ -11,14 +11,19 @@ export type CheckRecord = {
   updatedAt: string;
 };
 
+export type NoteKind = "question" | "confusing" | "insight" | "todo";
+export type AnchorKind = "block" | "map-node" | "widget" | "check";
+
 export type Note = {
   id: string;
-  page: string;
-  anchorId: string;
-  anchorKind: "block" | "map-node" | "widget" | "check";
-  quote: string;
-  kind: "question" | "confusing" | "insight" | "todo";
+  page: string; // path, e.g. "/learn/learning/why-models"
+  pageTitle: string; // shown in the notes panel
+  anchorId: string; // the data-anchor of the element it sticks to
+  anchorKind: AnchorKind;
+  quote: string; // text it was attached to; used to re-attach if the lesson changes
+  kind: NoteKind;
   body: string;
+  detached?: boolean; // true when its text is no longer on the page
   createdAt: string;
   updatedAt: string;
 };
@@ -121,4 +126,78 @@ export function recordCheck(checkId: string, answer: string, correct: boolean) {
 export function resetProgress() {
   const state = getState();
   save({ ...state, progress: {}, checks: {} });
+}
+
+// ---- Sticky notes ----
+
+const newId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+export function addNote(note: Omit<Note, "id" | "createdAt" | "updatedAt">): Note {
+  const now = new Date().toISOString();
+  const full: Note = { ...note, id: newId(), createdAt: now, updatedAt: now };
+  const state = getState();
+  save({ ...state, notes: [...state.notes, full] });
+  return full;
+}
+
+export function updateNote(id: string, changes: Partial<Omit<Note, "id" | "createdAt">>, touch = true) {
+  const state = getState();
+  save({
+    ...state,
+    notes: state.notes.map((n) =>
+      n.id === id ? { ...n, ...changes, updatedAt: touch ? new Date().toISOString() : n.updatedAt } : n,
+    ),
+  });
+}
+
+export function deleteNote(id: string) {
+  const state = getState();
+  save({ ...state, notes: state.notes.filter((n) => n.id !== id) });
+}
+
+// ---- Backup ----
+
+export function exportState(): string {
+  return JSON.stringify({ ...getState(), exportedAt: new Date().toISOString() }, null, 2);
+}
+
+// Merges a backup into what is saved, so nothing is lost: notes are
+// matched by id (the newer edit wins), progress keeps the furthest status,
+// and a check passed in either copy stays passed.
+export function importState(json: string): { notes: number; topics: number } {
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch {
+    throw new Error("That file isn't valid JSON.");
+  }
+  const d = data as Partial<SavedState>;
+  if (!d || d.version !== 1 || !Array.isArray(d.notes) || typeof d.progress !== "object" || typeof d.checks !== "object") {
+    throw new Error("That file isn't an 8 Frames backup.");
+  }
+  const state = getState();
+
+  const notes = new Map(state.notes.map((n) => [n.id, n]));
+  for (const n of d.notes as Note[]) {
+    if (!n || typeof n.id !== "string" || typeof n.body !== "string") continue;
+    const mine = notes.get(n.id);
+    if (!mine || String(n.updatedAt) > String(mine.updatedAt)) notes.set(n.id, n);
+  }
+
+  const progress = { ...state.progress };
+  for (const [k, v] of Object.entries(d.progress ?? {})) {
+    if (v === "done" || (v === "in_progress" && !progress[k])) progress[k] = v;
+  }
+
+  const checks = { ...state.checks };
+  for (const [k, v] of Object.entries(d.checks ?? {})) {
+    const mine = checks[k];
+    if (!mine || (v.correct && !mine.correct)) checks[k] = v;
+  }
+
+  save({ ...state, notes: [...notes.values()], progress, checks });
+  return { notes: d.notes.length, topics: Object.keys(d.progress ?? {}).length };
 }

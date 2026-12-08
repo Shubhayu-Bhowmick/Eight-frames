@@ -33,7 +33,7 @@ npm run check:content
 
 ## Status
 
-Version 1 is in progress: Modules 1 and 2, no sign-in. Progress and sticky notes are saved in your browser.
+Version 1 is in progress: Modules 1 and 2, no sign-in. Progress, check answers, and sticky notes are saved in your browser; use "My notes" → "Export backup" to keep a copy.
 
 ## Development
 

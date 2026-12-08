@@ -1,5 +1,6 @@
 import { CourseMap } from "@/components/maps/course-map";
 import { ContinueButton } from "@/components/progress/progress";
+import { StickyLayer } from "@/components/notes/sticky-layer";
 import { SiteHeader } from "@/components/site-header";
 import { getCourse, topicHref } from "@/lib/content";
 import { lessonSteps } from "@/lib/lesson-steps";
@@ -38,6 +39,7 @@ export default function Home() {
         </section>
 
         <CourseMap modules={modules} />
+        <StickyLayer pageTitle="Course map" />
 
         <section className="mt-14">
           <h2 className="mb-2 font-display text-[22px] font-semibold">How every lesson works</h2>

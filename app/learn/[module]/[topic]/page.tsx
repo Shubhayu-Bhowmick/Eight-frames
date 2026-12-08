@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { MentalModelBlock, QuestionBlock, WhereWeAreBlock } from "@/components/lesson/blocks";
 import { TopicFooter, TopicSidebar } from "@/components/lesson/topic-nav";
 import { TopicTracker } from "@/components/progress/progress";
+import { StickyLayer } from "@/components/notes/sticky-layer";
 import { getCourse, getTopic, topicHref } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -59,6 +60,7 @@ export default async function TopicPage({ params }: PageProps<"/learn/[module]/[
         </aside>
         <main className="min-w-0 max-w-3xl flex-1">
           <TopicTracker topic={{ key: topic.key, checkIds: topic.checkIds }} />
+          <StickyLayer pageTitle={`${topic.code} ${topic.title}`} />
           <article className="flex flex-col gap-8">
             <Topic components={components} />
           </article>

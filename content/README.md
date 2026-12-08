@@ -130,6 +130,10 @@ These rules come from testing the course with real learners:
 6. **Teach a helper where it is used**, not as a detour.
 7. **Simplest English**, full sentences, nothing left to read between the lines.
 
+## Learners' sticky notes
+
+Learners can pin notes on any paragraph, heading, list item, code block, widget, or check. A note remembers the text it was attached to, so if you reword or move a paragraph, the note re-attaches to wherever that text now appears. If the text is gone entirely, the note moves to a "Detached notes" list in the learner's notes panel, so it is never lost. Prefer small edits over rewriting whole paragraphs when you can.
+
 ## Labs
 
 A lab folder needs all four files: `lab.json`, `starter.py`, `solution.py`, and `output.txt`. Record `output.txt` by running `solution.py` for real, and note the versions in `lab.json` under `recordedWith`. Never type an output by hand.

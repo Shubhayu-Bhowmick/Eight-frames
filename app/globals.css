@@ -94,3 +94,14 @@ body {
   font-size: inherit;
   color: #d4d4d4;
 }
+
+/* Note mode: highlight the element a note would attach to. */
+body.noting [data-anchor] {
+  cursor: crosshair;
+}
+body.noting [data-note-target],
+body.noting [data-anchor]:focus-visible {
+  outline: 2px dashed var(--note);
+  outline-offset: 4px;
+  border-radius: 6px;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModuleMap } from "@/components/maps/module-map";
+import { StickyLayer } from "@/components/notes/sticky-layer";
 import { SiteHeader } from "@/components/site-header";
 import { getCourse, getModule } from "@/lib/content";
 
@@ -27,6 +28,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
       <SiteHeader crumbs={[{ label: `Module ${mod.number}: ${mod.title}` }]} />
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-10">
         <ModuleMap module={mod} nextModule={nextModule} />
+        <StickyLayer pageTitle={`Module ${mod.number} map`} />
       </main>
     </div>
   );

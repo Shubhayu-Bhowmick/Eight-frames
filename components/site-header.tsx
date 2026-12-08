@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NotesButton } from "@/components/notes/notes-panel";
 
 type Crumb = { label: string; href?: string };
 
@@ -41,10 +42,7 @@ export function SiteHeader({ crumbs }: { crumbs?: Crumb[] }) {
           Course map
         </Link>
         <span className="px-4 py-2.5 text-ink-muted">Notebook</span>
-        <span className="flex items-center gap-2 px-4 py-2.5 text-ink-muted">
-          My notes
-          <span className="rounded-md bg-note px-1.5 font-mono text-xs text-on-note">0</span>
-        </span>
+        <NotesButton />
       </nav>
     </header>
   );
