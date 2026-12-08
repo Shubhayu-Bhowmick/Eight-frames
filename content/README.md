@@ -115,6 +115,14 @@ A short code block and what it prints.
 |---|---|---|
 | `rule-or-model` | Sort six tasks into "write a rule" or "train a model" | 1.1 |
 | `parameter-explorer` | Drag `w`, `b`, and size to see the predicted price and the line move | 1.2 |
+| `loss-bars` | Drag a line's slope; see each error as a gap and its square as a bar | 1.3 |
+| `loss-bowl` | Loss against `w` as a bowl, with the slope (gradient) at any point | 1.4 |
+| `step-size` | Run gradient descent with a chosen learning rate: smooth, slow, bouncy, or diverging | 1.5 |
+| `training-loop` | Watch a line fit 24 points step by step, with loss, `w`, and `b` | 1.6 |
+| `overfitting` | Change curve flexibility and compare training error with test error | 1.7 |
+| `model-families` | Fit the same data with linear regression, a decision tree, or k-nearest neighbors | 1.8 |
+| `k-means` | Step through k-means grouping unlabeled points | 1.9 |
+| `pixel-shift` | Move a 6×6 letter by one pixel and see which of its 36 numbers change | 1.10 |
 
 New widgets are React components in `components/widgets/`, registered in `components/widgets/registry.ts`. Ask a developer to add one, then use its name here.
 
