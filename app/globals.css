@@ -1,26 +1,54 @@
 @import "tailwindcss";
 
+/*
+  8 Frames theme: black and white only.
+  The one exception is the sticky note yellow, so a learner's own notes always stand out.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-raised: #111111;
+  --line: #262626;
+  --line-strong: #333333;
+  --ink: #f5f5f5;
+  --ink-soft: #c4c4c4;
+  --ink-muted: #a3a3a3;
+  --ink-faint: #6b6b6b;
+  --accent: #ffffff;
+  --on-accent: #0a0a0a;
+  --note: #fde68a;
+  --on-note: #3b2f05;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-note: var(--note);
+  --color-on-note: var(--on-note);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Faint graph-paper grid used behind the home page and mind maps. */
+.grid-paper {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(#141414 1px, transparent 1px),
+    linear-gradient(90deg, #141414 1px, transparent 1px);
+  background-size: 32px 32px;
 }

@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 8 Frames
 
-## Getting Started
+**From one neuron to your own offline LLM.**
 
-First, run the development server:
+8 Frames is an interactive course for developers. It builds a working mental model of the whole stack, from deep learning to inference, LLMs, agents, and fine-tuning, and ends with a private, task-tuned model running on your own laptop.
+
+## How the course works
+
+The course is built on eight mental models, called frames. Each frame is one sentence with slots, and every topic fills a slot.
+
+| # | Frame | The question it answers |
+|---|---|---|
+| 1 | Learning | How can a program learn its own rules from examples? |
+| 2 | Representation | How can a model build its own features from raw data? |
+| 3 | Generation | How does a model create new text? |
+| 4 | Cost | What does it take to run a model on your own machine? |
+| 5 | Context | What decides an answer, and which part should you change? |
+| 6 | Loop | How does a model look things up and take actions? |
+| 7 | Measurement | How do you know a change made it better? |
+| 8 | System | How do the frames become one private assistant? |
+
+Every lesson follows the same seven steps: where we are, the question, the mental model, a worked example with real numbers, an interactive widget, a check, and a code lab you run in the browser.
+
+Learners can pin sticky notes on any paragraph, widget, or mind-map node.
+
+## Status
+
+Version 1 is in progress: Modules 1 and 2, no sign-in. Progress and sticky notes are saved in your browser.
+
+## Development
+
+Requires Node.js 20 or later.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+This project uses Next.js 16.5. Its APIs differ from older versions, so read the docs bundled in `node_modules/next/dist/docs/` before changing framework code (see `AGENTS.md`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Stack
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js (App Router), React, TypeScript
+- Tailwind CSS 4
+- MDX for lesson content (coming in milestone 2)
+- Pyodide for in-browser Python code labs (coming later)
