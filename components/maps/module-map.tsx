@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { CourseModule } from "@/lib/content";
 import { topicHref } from "@/lib/content";
+import { StatusDot } from "@/components/progress/progress";
 
 // A module's mind map: its question at the center, topic groups below,
 // and a bridge to the next module. Every node carries a data-anchor so
@@ -53,7 +54,7 @@ export function ModuleMap({ module: mod, nextModule }: { module: CourseModule; n
                           className="group block rounded-[10px] border border-line bg-surface-raised px-3 py-2.5 text-ink hover:border-ink-muted focus-visible:border-ink"
                         >
                           <span className="flex items-start gap-2.5">
-                            <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border border-ink-faint" aria-hidden="true" />
+                            <StatusDot topic={{ key: t.key, checkIds: t.checkIds }} className="mt-1.5" />
                             <span className="min-w-7 pt-px font-mono text-xs text-ink-muted">{t.code}</span>
                             <span className="text-sm leading-snug">{t.title}</span>
                           </span>

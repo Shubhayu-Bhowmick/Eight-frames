@@ -19,6 +19,8 @@ export type TopicMeta = {
   title: string;
   group: string;
   mentalModel: string;
+  key: string; // "<module>/<topic>", used to save progress
+  checkIds: string[]; // ids of the <Check> blocks in this topic
 };
 
 export type CourseModule = {
@@ -43,7 +45,7 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, "utf8")) as T;
 }
 
-function loadTopics(folder: string, moduleNumber: number): TopicMeta[] {
+function loadTopics(folder: string, moduleSlug: string, moduleNumber: number): TopicMeta[] {
   const dir = path.join(CONTENT_DIR, folder);
   return fs
     .readdirSync(dir)
@@ -51,7 +53,8 @@ function loadTopics(folder: string, moduleNumber: number): TopicMeta[] {
     .sort()
     .map((f) => {
       const [, num, slug] = f.match(NUMBERED_MDX)!;
-      const { data } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
+      const { data, content } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
+      const checkIds = [...content.matchAll(/<Check\b[\s\S]*?\bid="([^"]+)"/g)].map((m) => m[1]);
       const number = Number(num);
       return {
         slug,
@@ -61,6 +64,8 @@ function loadTopics(folder: string, moduleNumber: number): TopicMeta[] {
         title: String(data.title ?? slug),
         group: String(data.group ?? ""),
         mentalModel: String(data.mentalModel ?? ""),
+        key: `${moduleSlug}/${slug}`,
+        checkIds,
       };
     });
 }
@@ -81,7 +86,7 @@ export function getCourse(): Course {
       const meta = readJson<Omit<CourseModule, "slug" | "folder" | "number" | "topics">>(
         path.join(CONTENT_DIR, folder, "module.json"),
       );
-      return { ...meta, slug, folder, number, topics: loadTopics(folder, number) };
+      return { ...meta, slug, folder, number, topics: loadTopics(folder, slug, number) };
     });
   cached = { ...course, modules };
   return cached;

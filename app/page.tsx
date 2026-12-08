@@ -1,13 +1,16 @@
-import Link from "next/link";
 import { CourseMap } from "@/components/maps/course-map";
+import { ContinueButton } from "@/components/progress/progress";
 import { SiteHeader } from "@/components/site-header";
 import { getCourse, topicHref } from "@/lib/content";
 import { lessonSteps } from "@/lib/lesson-steps";
 
 export default function Home() {
   const { modules } = getCourse();
-  const first = modules.find((m) => m.status === "open" && m.topics.length > 0);
-  const start = first ? topicHref(first.slug, first.topics[0].slug) : "#map";
+  const openTopics = modules
+    .filter((m) => m.status === "open")
+    .flatMap((m) =>
+      m.topics.map((t) => ({ key: t.key, checkIds: t.checkIds, href: topicHref(m.slug, t.slug), label: `${t.code} ${t.title}` })),
+    );
   return (
     <div className="grid-paper flex-1 text-ink">
       <SiteHeader />
@@ -27,9 +30,7 @@ export default function Home() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href={start} className="rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-on-accent">
-              Start Module 1
-            </Link>
+            <ContinueButton topics={openTopics} />
             <a href="#map" className="rounded-[10px] border border-line-strong px-5 py-3.5 font-medium text-ink">
               Explore the map
             </a>

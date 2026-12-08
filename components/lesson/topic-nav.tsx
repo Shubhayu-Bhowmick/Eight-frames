@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CourseModule, TopicMeta } from "@/lib/content";
 import { topicHref } from "@/lib/content";
+import { NextButton, StatusDot } from "@/components/progress/progress";
 
 // Left sidebar on lesson pages: the module's topics, grouped by theme.
 export function TopicSidebar({ module: mod, current }: { module: CourseModule; current: string }) {
@@ -28,6 +29,7 @@ export function TopicSidebar({ module: mod, current }: { module: CourseModule; c
                       active ? "bg-surface-raised font-medium text-ink" : "text-ink-soft hover:text-ink"
                     }`}
                   >
+                    <StatusDot topic={{ key: t.key, checkIds: t.checkIds }} className="mt-1.5" />
                     <span className="min-w-7 pt-px font-mono text-xs text-ink-muted">{t.code}</span>
                     <span className="leading-snug">{t.title}</span>
                   </Link>
@@ -42,7 +44,17 @@ export function TopicSidebar({ module: mod, current }: { module: CourseModule; c
 }
 
 // Bottom of a lesson: previous and next topic, or back to the module map.
-export function TopicFooter({ module: mod, previous, next }: { module: CourseModule; previous?: TopicMeta; next?: TopicMeta }) {
+export function TopicFooter({
+  module: mod,
+  current,
+  previous,
+  next,
+}: {
+  module: CourseModule;
+  current: TopicMeta;
+  previous?: TopicMeta;
+  next?: TopicMeta;
+}) {
   return (
     <nav aria-label="Topic navigation" className="mt-4 flex flex-wrap justify-between gap-3 border-t border-line pt-6">
       {previous ? (
@@ -55,9 +67,10 @@ export function TopicFooter({ module: mod, previous, next }: { module: CourseMod
         </Link>
       )}
       {next ? (
-        <Link href={topicHref(mod.slug, next.slug)} className="rounded-[10px] bg-accent px-5 py-3 text-[15px] font-semibold text-on-accent">
-          Next: {next.code} {next.title} →
-        </Link>
+        <NextButton
+          current={{ key: current.key, checkIds: current.checkIds }}
+          next={{ key: next.key, checkIds: next.checkIds, href: topicHref(mod.slug, next.slug), label: `${next.code} ${next.title}` }}
+        />
       ) : (
         <Link href={`/learn/${mod.slug}`} className="rounded-[10px] border border-line-strong px-5 py-3 text-[15px] text-ink">
           Back to the Module {mod.number} map

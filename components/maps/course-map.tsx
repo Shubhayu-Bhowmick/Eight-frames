@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CourseModule } from "@/lib/content";
+import { ModuleProgress } from "@/components/progress/progress";
 
 // The course mind map on the home page: the eight modules as one chain.
 // Each node carries a data-anchor so sticky notes (milestone 6) can attach.
@@ -65,13 +66,18 @@ export function CourseMap({ modules }: { modules: CourseModule[] }) {
               </h3>
               <p className="text-sm leading-normal text-ink-soft">{m.question}</p>
               {open && m.groups.length > 0 && (
-                <ul className="mt-auto flex flex-wrap gap-1.5" aria-label="Themes">
+                <ul className="flex flex-wrap gap-1.5" aria-label="Themes">
                   {m.groups.map((g) => (
                     <li key={g} className="rounded-md border border-line px-2 py-0.5 text-[11px] text-ink-muted">
                       {g}
                     </li>
                   ))}
                 </ul>
+              )}
+              {open && (
+                <div className="mt-auto">
+                  <ModuleProgress topics={m.topics.map((t) => ({ key: t.key, checkIds: t.checkIds }))} />
+                </div>
               )}
             </li>
           );

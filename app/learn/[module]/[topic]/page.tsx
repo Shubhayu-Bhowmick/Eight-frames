@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { MentalModelBlock, QuestionBlock, WhereWeAreBlock } from "@/components/lesson/blocks";
 import { TopicFooter, TopicSidebar } from "@/components/lesson/topic-nav";
+import { TopicTracker } from "@/components/progress/progress";
 import { getCourse, getTopic, topicHref } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -57,10 +58,11 @@ export default async function TopicPage({ params }: PageProps<"/learn/[module]/[
           </div>
         </aside>
         <main className="min-w-0 max-w-3xl flex-1">
+          <TopicTracker topic={{ key: topic.key, checkIds: topic.checkIds }} />
           <article className="flex flex-col gap-8">
             <Topic components={components} />
           </article>
-          <TopicFooter module={mod} previous={previous} next={next} />
+          <TopicFooter module={mod} current={topic} previous={previous} next={next} />
         </main>
       </div>
     </div>
