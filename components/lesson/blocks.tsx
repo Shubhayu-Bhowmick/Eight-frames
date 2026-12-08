@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { widgets } from "@/components/widgets/registry";
 
 // The lesson blocks used inside topic MDX files. See content/README.md.
 
@@ -65,12 +66,22 @@ export function WorkedExample({ title, children }: { title?: string; children: R
 }
 
 export function Interactive({ name }: { name: string }) {
+  const widget = widgets[name];
+  if (!widget) {
+    return (
+      <section
+        aria-label="Interactive"
+        className="flex min-h-40 items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center"
+      >
+        <p className="m-0 font-mono text-sm text-ink-muted">Interactive widget “{name}” is coming soon.</p>
+      </section>
+    );
+  }
+  const Widget = widget.component;
   return (
-    <section
-      aria-label="Interactive"
-      className="flex min-h-40 items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface p-6 text-center"
-    >
-      <p className="m-0 font-mono text-sm text-ink-muted">Interactive widget “{name}” is coming soon.</p>
+    <section aria-label="Interactive" className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <h2 className="mb-4 font-display text-xl font-semibold">Try it: {widget.title}</h2>
+      <Widget />
     </section>
   );
 }

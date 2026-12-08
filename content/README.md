@@ -105,9 +105,18 @@ A short code block and what it prints.
 | `<Question>` | Yes | One question. |
 | `<MentalModel>` | Yes | Up to three sentences; the bold line comes from the header. |
 | `<WorkedExample title="...">` | Yes | Real numbers. Markdown, lists, and code blocks work inside. |
-| `<Interactive name="..." />` | No | A widget from the widget library. Shows a placeholder until that widget exists. |
+| `<Interactive name="..." />` | No | A widget from the list below. |
 | `<Check ... />` | Yes, at least one | With `options`, the learner picks one; without, they type an answer. `answer` can be a list of accepted spellings, such as `{["140000", "140,000"]}`. Every `id` must be unique across the course. |
 | `<RunIt>` | Yes | A short code block. |
+
+### Widgets
+
+| Name | What it does | Used in |
+|---|---|---|
+| `rule-or-model` | Sort six tasks into "write a rule" or "train a model" | 1.1 |
+| `parameter-explorer` | Drag `w`, `b`, and size to see the predicted price and the line move | 1.2 |
+
+New widgets are React components in `components/widgets/`, registered in `components/widgets/registry.ts`. Ask a developer to add one, then use its name here.
 
 ## Writing style
 
@@ -131,4 +140,4 @@ A lab folder needs all four files: `lab.json`, `starter.py`, `solution.py`, and 
 npm run check:content
 ```
 
-This catches missing header fields, unknown groups, numbering gaps, duplicate check ids, and incomplete labs. Then run `npm run dev` and open the topic to read it as a learner would.
+This catches missing header fields, unknown groups, numbering gaps, blocks out of order, unknown widget names, duplicate check ids, and incomplete labs. Then run `npm run dev` and open the topic to read it as a learner would.

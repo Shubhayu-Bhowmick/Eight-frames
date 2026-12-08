@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { MentalModelBlock, QuestionBlock, WhereWeAreBlock } from "@/components/lesson/blocks";
+import { TopicFooter, TopicSidebar } from "@/components/lesson/topic-nav";
 import { getCourse, getTopic, topicHref } from "@/lib/content";
 
 export function generateStaticParams() {
@@ -49,11 +50,19 @@ export default async function TopicPage({ params }: PageProps<"/learn/[module]/[
           { label: `${topic.code} ${topic.title}` },
         ]}
       />
-      <main className="mx-auto w-full max-w-3xl px-6 py-10 sm:px-8">
-        <article className="flex flex-col gap-8">
-          <Topic components={components} />
-        </article>
-      </main>
+      <div className="mx-auto flex w-full max-w-6xl gap-10 px-6 py-10 sm:px-8">
+        <aside className="hidden w-60 shrink-0 lg:block">
+          <div className="sticky top-8">
+            <TopicSidebar module={mod} current={topic.slug} />
+          </div>
+        </aside>
+        <main className="min-w-0 max-w-3xl flex-1">
+          <article className="flex flex-col gap-8">
+            <Topic components={components} />
+          </article>
+          <TopicFooter module={mod} previous={previous} next={next} />
+        </main>
+      </div>
     </div>
   );
 }

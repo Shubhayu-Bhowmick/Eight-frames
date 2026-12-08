@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CourseMap } from "@/components/maps/course-map";
 import { SiteHeader } from "@/components/site-header";
 import { getCourse, topicHref } from "@/lib/content";
 import { lessonSteps } from "@/lib/lesson-steps";
@@ -35,61 +36,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="map" className="mt-14 rounded-[20px] border border-line bg-surface p-6 sm:p-8">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-display text-[22px] font-semibold">The course map</h2>
-            <div className="flex flex-wrap gap-4 font-mono text-xs text-ink-muted">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full border-2 border-accent" />
-                Available
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full border border-dashed border-ink-faint" />
-                Coming soon
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-note" />
-                Your sticky note
-              </span>
-            </div>
-          </div>
-          <ol className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
-            {modules.map((m) => {
-              const available = m.status === "open";
-              return (
-                <li
-                  key={m.slug}
-                  className={`relative flex min-h-[200px] flex-col gap-3 rounded-[14px] p-5 ${
-                    available
-                      ? "border border-line-strong bg-surface-raised hover:border-ink-muted"
-                      : "border border-dashed border-line-strong opacity-75"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs text-ink-muted">MODULE {m.number}</span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] ${
-                        available ? "border border-accent text-accent" : "border border-line-strong text-ink-faint"
-                      }`}
-                    >
-                      {available ? `${m.topics.length} TOPICS` : "SOON"}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-2xl font-semibold">
-                    {available ? (
-                      <Link href={`/learn/${m.slug}`} className="text-ink after:absolute after:inset-0">
-                        {m.title}
-                      </Link>
-                    ) : (
-                      m.title
-                    )}
-                  </h3>
-                  <p className="text-sm leading-normal text-ink-soft">{m.question}</p>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+        <CourseMap modules={modules} />
 
         <section className="mt-14">
           <h2 className="mb-2 font-display text-[22px] font-semibold">How every lesson works</h2>

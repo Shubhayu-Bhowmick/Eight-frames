@@ -9,6 +9,11 @@ const NUMBERED = /^(\d{2})-([a-z0-9-]+)$/;
 const NUMBERED_MDX = /^(\d{2})-([a-z0-9-]+)\.mdx$/;
 const REQUIRED_BLOCKS = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Check", "RunIt"];
 const LAB_FILES = ["lab.json", "starter.py", "solution.py", "output.txt"];
+const BLOCK_ORDER = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Interactive", "Check", "RunIt"];
+
+// Widget names come from components/widgets/registry.ts.
+const registry = fs.readFileSync(path.join(process.cwd(), "components/widgets/registry.ts"), "utf8");
+const WIDGETS = new Set([...registry.matchAll(/^\s*"([a-z0-9-]+)":\s*\{/gm)].map((m) => m[1]));
 
 const errors = [];
 const fail = (where, message) => errors.push(`${where}: ${message}`);
@@ -76,6 +81,18 @@ for (const folder of moduleFolders) {
     if (data.group && Array.isArray(mod.groups) && !mod.groups.includes(data.group))
       fail(file, `group "${data.group}" is not one of this module's groups: ${mod.groups.join(", ")}`);
     for (const block of REQUIRED_BLOCKS) if (!new RegExp(`<${block}[\\s>/]`).test(content)) fail(file, `is missing a <${block}> block`);
+
+    // Blocks must appear in the lesson order (several Check blocks in a row are fine).
+    const seen = [...content.matchAll(/<([A-Z][A-Za-z]+)[\s>/]/g)].map((m) => m[1]).filter((b) => BLOCK_ORDER.includes(b));
+    for (let i = 1; i < seen.length; i++) {
+      if (BLOCK_ORDER.indexOf(seen[i]) < BLOCK_ORDER.indexOf(seen[i - 1])) {
+        fail(file, `<${seen[i]}> comes after <${seen[i - 1]}>, but lessons run in this order: ${BLOCK_ORDER.join(", ")}`);
+        break;
+      }
+    }
+
+    for (const m of content.matchAll(/<Interactive\b[^>]*\bname="([^"]+)"/g))
+      if (!WIDGETS.has(m[1])) fail(file, `<Interactive name="${m[1]}"> is not a known widget. Known widgets: ${[...WIDGETS].join(", ")}`);
 
     for (const m of content.matchAll(/<Check\b[\s\S]*?\/>/g)) {
       const id = m[0].match(/\bid="([^"]+)"/)?.[1];

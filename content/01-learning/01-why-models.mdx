@@ -30,22 +30,24 @@ The rules grow into thousands of lines and break every time spammers change thei
 
 </WorkedExample>
 
+<Interactive name="rule-or-model" />
+
 <Check
-  id="why-models-tax"
-  question="Calculating income tax from a salary: rule or model?"
+  id="why-models-fraud"
+  question="Spotting fraud in credit card payments: rule or model?"
   options={["Rule", "Model"]}
-  answer="Rule"
-  hint="Is the logic fixed and exact, or fuzzy and changing?"
-  explanation="Tax follows fixed, exact laws, so you write a rule."
+  answer="Model"
+  hint="Do fraudsters keep doing the same thing, or do they change tactics to avoid getting caught?"
+  explanation="Fraud patterns are fuzzy and keep changing as fraudsters adapt, so a model that learns from new examples works better than fixed rules."
 />
 
 <Check
-  id="why-models-songs"
-  question="Recommending the next song a listener will like: rule or model?"
+  id="why-models-discount"
+  question="Giving a 10% discount on orders over 1,000: rule or model?"
   options={["Rule", "Model"]}
-  answer="Model"
-  hint="Could you write down rules for every person's taste, and does their taste stay the same?"
-  explanation="Taste is different for every person and changes over time, so no one could write those rules by hand."
+  answer="Rule"
+  hint="Is this condition fuzzy, or is it one small, exact test?"
+  explanation="It's one exact condition that never changes, so a single if statement is simpler and always correct."
 />
 
 <RunIt>
