@@ -1,7 +1,13 @@
 {
   "title": "Loop",
   "question": "How does a model look things up and take actions?",
+  "frame": "An agent is a model in a loop (observe, decide, act, repeat) with tools it may use and limits it may not cross.",
   "status": "soon",
-  "groups": [],
-  "bridge": ""
+  "groups": [
+    "The loop",
+    "Tools and memory",
+    "Safety"
+  ],
+  "project": "The agent loop: run Clause with two tools, a step limit, and a permission check.",
+  "bridge": "An agent has many moving parts, and every change can help or hurt. Module 7 is about measuring which."
 }

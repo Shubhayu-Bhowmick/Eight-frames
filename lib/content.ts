@@ -32,6 +32,8 @@ export type CourseModule = {
   status: ModuleStatus;
   groups: string[];
   bridge: string;
+  frame: string; // the module's mental model in one sentence
+  project: string; // what this module adds to the running project
   topics: TopicMeta[];
 };
 

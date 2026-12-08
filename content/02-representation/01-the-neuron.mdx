@@ -1,0 +1,62 @@
+---
+title: The neuron
+group: Neural network basics
+mentalModel: A neuron multiplies each input by its own weight, adds them up with a bias, and passes the result through a bend called an activation.
+---
+
+<WhereWeAre>
+Module 1 ended at a wall: hand-made features fail on raw pixels. Module 2 builds models that learn their own features, starting with the smallest building block.
+</WhereWeAre>
+
+<Question>
+What is the smallest piece that a self-teaching model is built from?
+</Question>
+
+<MentalModel>
+A neuron is the house-price model from 1.2, `w × x + b`, but with many inputs, each with its own **weight**. After the weighted sum it applies an **activation** such as **ReLU**, which turns negative numbers into 0 and leaves positive ones unchanged. Thousands of these, connected in layers, make a **neural network**.
+</MentalModel>
+
+<WorkedExample title="One neuron, two inputs">
+
+Weights `(2, −1)`, bias `1`, and inputs `(3, 4)`:
+
+1. Multiply each input by its weight: `2 × 3 = 6` and `−1 × 4 = −4`.
+2. Add them and the bias: `6 − 4 + 1 = 3`.
+3. Apply ReLU: `3` is positive, so the output is **3**.
+
+With inputs `(1, 5)` instead, the sum is `2 − 5 + 1 = −2`, and ReLU turns it into **0**.
+
+</WorkedExample>
+
+<Interactive name="neuron" />
+
+<Check
+  id="neuron-output"
+  question="Weights (0.5, −1), bias 1, and inputs (4, 1). What does the neuron output after ReLU?"
+  answer={["2", "2.0"]}
+  hint="Do it in two steps: 0.5 × 4 and −1 × 1, then add those and the bias."
+  explanation="0.5 × 4 = 2 and −1 × 1 = −1, so 2 − 1 + 1 = 2. It is positive, so ReLU keeps it: 2."
+/>
+
+<Check
+  id="neuron-relu"
+  question="What does ReLU output for −3?"
+  options={["−3", "0", "3"]}
+  answer="0"
+  hint="ReLU turns negative numbers into one value and leaves positive ones alone."
+  explanation="ReLU outputs max(0, x), so any negative number becomes 0."
+/>
+
+<RunIt>
+
+```python
+def neuron(inputs, weights, bias):
+    z = sum(x * w for x, w in zip(inputs, weights)) + bias
+    return max(0, z)   # ReLU
+
+print(neuron([3, 4], [2, -1], 1), neuron([1, 5], [2, -1], 1))
+```
+
+This prints `3 0`, the two answers from the worked example.
+
+</RunIt>

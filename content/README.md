@@ -124,6 +124,13 @@ A short code block and what it prints.
 | `model-families` | Fit the same data with linear regression, a decision tree, or k-nearest neighbors | 1.8 |
 | `k-means` | Step through k-means grouping unlabeled points | 1.9 |
 | `pixel-shift` | Move a 6×6 letter by one pixel and see which of its 36 numbers change | 1.10 |
+| `neuron` | Set two inputs, two weights, and a bias; see the sum and the ReLU output | 2.1 |
+| `relu-bend` | A two-neuron network with ReLU on or off: a bent line or a straight one | 2.2 |
+| `depth-fold` | Add layers and watch the number of peaks double | 2.4 |
+| `edge-filter` | Slide a 3×3 filter over a 6×6 image and paint the feature map | 2.7 |
+| `rnn-memory` | See how much of word 1 is left after each step of an RNN | 2.8 |
+| `embedding-space` | Words as 2D vectors; pick one to rank the rest by cosine similarity | 2.9 |
+| `attention` | Query, key, and softmax for "it" in the trophy and suitcase sentence | 2.10 |
 
 New widgets are React components in `components/widgets/`, registered in `components/widgets/registry.ts`. Ask a developer to add one, then use its name here.
 
@@ -160,6 +167,7 @@ Labs run plain Python in the learner's browser (Pyodide, Python 3.14), so Module
 - `no-placeholders`: no `...` is left in the code.
 - `assigns`: the variable `name` is assigned somewhere using every name in `uses`.
 - `steps`: `name -= ...` (or `name = name - ...`) using every name in `uses`.
+- `returns`: the function `name` returns a value using every name in `uses`.
 
 `label` is shown when a check passes and `message` when it fails. The learner passes when every check passes and the output matches `output.txt`. The solution file is never sent to the browser.
 

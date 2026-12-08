@@ -1,0 +1,72 @@
+---
+title: Attention
+group: Toward transformers
+mentalModel: Attention lets every word look directly at every other word and decide, for this sentence, how much each one matters to its meaning.
+---
+
+<WhereWeAre>
+RNNs pass information down a chain, so it fades (2.8). Embeddings give each word a vector, but the same vector whatever the sentence (2.9). Attention fixes both problems.
+</WhereWeAre>
+
+<Question>
+How can "it" know which earlier word it refers to, without a fading chain?
+</Question>
+
+<MentalModel>
+Each word makes a **query** ("what am I looking for?"), and every word offers a **key** ("what do I contain?") and a **value** ("what do I pass on?"). Query-key dot products give scores, **softmax** turns them into weights that add up to 1, and each word's new vector is the weighted mix of the values. The model **learns how to judge importance**: the learned weights are fixed rules, while the attention weights are recalculated for every sentence.
+</MentalModel>
+
+<WorkedExample title="Which word does “it” mean?">
+
+"The trophy didn't fit in the suitcase because it was too **big**."
+
+1. The query for "it", after reading "big", is `(3, 0.3)`. The key for "trophy" is `(1, 0)`, for "suitcase" `(0, 1)`, and for the other words `(0.1, 0.1)`.
+2. Scores: trophy `3 × 1 + 0.3 × 0 = 3`, suitcase `0.3`, other words `0.33`.
+3. Softmax over all 12 words gives trophy **0.57**, and every other word about **0.04**.
+4. Change "big" to "small" and the query becomes `(0.3, 3)`, so suitcase gets the most weight instead.
+
+These vectors are set by hand to show the arithmetic. In a real model they come from learned weights, and every word's query looks at every word in one step, which a GPU does all at once.
+
+</WorkedExample>
+
+<Interactive name="attention" />
+
+<Check
+  id="attention-score"
+  question="A query is (2, 1) and a key is (1, 3). What is the attention score before softmax?"
+  answer={["5", "5.0"]}
+  hint="The score is the dot product of query and key."
+  explanation="2 × 1 + 1 × 3 = 5."
+/>
+
+<Check
+  id="attention-softmax"
+  question="Three scores are 2, 1, and 0. After softmax, which statement is true?"
+  options={[
+    "The weights add up to 1, and the score of 2 gets the biggest weight",
+    "The weights are 2, 1, and 0",
+    "All three get the same weight"
+  ]}
+  answer="The weights add up to 1, and the score of 2 gets the biggest weight"
+  hint="Softmax turns any scores into positive weights that sum to 1, keeping their order."
+  explanation="Softmax gives about 0.67, 0.24, and 0.09. They add up to 1, and the order is kept."
+/>
+
+<RunIt>
+
+```python
+import math
+
+def softmax(scores):
+    exps = [math.exp(s) for s in scores]
+    return [e / sum(exps) for e in exps]
+
+query = (3, 0.3)
+keys = {"trophy": (1, 0), "suitcase": (0, 1), "fit": (0.1, 0.1)}
+scores = [query[0] * k[0] + query[1] * k[1] for k in keys.values()]
+print(dict(zip(keys, [round(w, 2) for w in softmax(scores)])))
+```
+
+With only these three words, trophy gets `0.88` of the weight.
+
+</RunIt>

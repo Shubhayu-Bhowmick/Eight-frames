@@ -1,0 +1,60 @@
+---
+title: "CNNs: look locally, reuse weights"
+group: Architectures
+mentalModel: A CNN reads an image as a picture, not a list, by sliding small pattern detectors called filters across it and reusing the same weights everywhere.
+---
+
+<WhereWeAre>
+Topics 2.1 to 2.6 built plain networks that read every input at once. Images expose two problems with that, and this topic shows the first architecture built to fix them.
+</WhereWeAre>
+
+<Question>
+What goes wrong when a plain network reads a photo, and how does a CNN fix it?
+</Question>
+
+<MentalModel>
+A plain network flattens a photo into a list, so it forgets which pixels are neighbors and needs a weight for every pixel in every neuron: 1,000,000 pixels × 1,000 neurons is **1 billion** weights in one layer. A **convolutional neural network (CNN)** instead slides a small **filter**, such as 3 × 3 = 9 weights, across the image and records how strongly each patch matches, producing a **feature map**. Because the same filter is reused everywhere, a cat in the corner is found just like a cat in the middle.
+</MentalModel>
+
+<WorkedExample title="A vertical-edge filter">
+
+The filter's weights are `−1, 0, 1` in every row: it subtracts the left column of a patch from the right column.
+
+1. On a patch that is all dark (all 0), the sum is **0**: no edge.
+2. On a patch whose right column is bright (9) and the rest dark, each row gives `−1 × 0 + 0 × 0 + 1 × 9 = 9`, so the sum is **27**: a strong edge.
+3. Slide it over the whole 6 × 6 image below and the feature map lights up exactly along the dark-to-bright border.
+
+The filter's 9 weights are **learned** in training, just like any other weights. Nobody hand-codes edge detectors; training finds that edge filters lower the loss, as in 2.6.
+
+</WorkedExample>
+
+<Interactive name="edge-filter" />
+
+<Check
+  id="cnn-weights"
+  question="A layer has 32 filters, each 3 × 3, reading a one-channel image. How many weights does it have, not counting biases?"
+  answer={["288"]}
+  hint="Each filter has 3 × 3 weights, and the same ones are reused at every position."
+  explanation="32 × 9 = 288 weights, however big the image is. A plain layer would need one weight per pixel per neuron."
+/>
+
+<Check
+  id="cnn-patch"
+  question="The vertical-edge filter (−1, 0, 1 in each row) sits on a patch whose three rows are all (9, 9, 9). What does it output?"
+  answer={["0"]}
+  hint="Each row gives −1 × 9 + 0 × 9 + 1 × 9."
+  explanation="Each row gives 0, so the sum is 0. A flat bright patch has no edge."
+/>
+
+<RunIt>
+
+```python
+row = [0, 0, 0, 9, 9, 9]
+filt = [-1, 0, 1]   # a 1D edge filter: right minus left
+feature_map = [sum(f * p for f, p in zip(filt, row[i:i + 3])) for i in range(len(row) - 2)]
+print(feature_map)
+```
+
+This prints `[0, 9, 9, 0]`: the filter responds only where dark meets bright.
+
+</RunIt>

@@ -1,0 +1,67 @@
+---
+title: "RNNs: memory that fades"
+group: Architectures
+mentalModel: An RNN reads a sequence one step at a time and carries a memory forward, but each step dilutes the old memory, so early words fade.
+---
+
+<WhereWeAre>
+CNNs fixed images by looking at neighbors. Text has a different shape: its order matters, and a word can depend on another word far back in the sentence.
+</WhereWeAre>
+
+<Question>
+How can a network read a sentence whose meaning depends on word order?
+</Question>
+
+<MentalModel>
+A **recurrent neural network (RNN)** reads one word at a time and updates a **memory** (the hidden state) from the old memory and the new word. Because the memory is multiplied at every step, early words shrink like an echo. It must also read strictly in order, so it cannot use a GPU to process all the words at once, and **LSTMs**, which add gates that choose what to keep, still share that limit.
+</MentalModel>
+
+<WorkedExample title="How fast an early word fades">
+
+Take a simple rule: new memory = `0.5 × old memory + new word`.
+
+1. Word 1 adds `1.0` to the memory.
+2. After 1 more word, its share is `0.5`. After 2, `0.25`. After 5, about `0.03`.
+3. After 20 words, it is under one millionth.
+
+So in "The **keys** to the old cabinet in the hallway **are** on the table", the RNN must still remember "keys" when it reaches "are" to pick the plural verb. Real RNNs learn better numbers than 0.5, but the shrinking is the same problem.
+
+</WorkedExample>
+
+<Interactive name="rnn-memory" />
+
+<Check
+  id="rnn-fade"
+  question="With 0.5 of the memory kept per step, how much of word 1 is left after 3 more words?"
+  options={["0.5", "0.125", "0.25"]}
+  answer="0.125"
+  hint="Multiply by 0.5 once for every step."
+  explanation="0.5 × 0.5 × 0.5 = 0.125."
+/>
+
+<Check
+  id="rnn-slow"
+  question="Why are RNNs slow to train on a GPU?"
+  options={[
+    "They read words one at a time, because each step needs the previous memory",
+    "They have more weights than any other network",
+    "They cannot use activation functions"
+  ]}
+  answer="They read words one at a time, because each step needs the previous memory"
+  hint="A GPU is fast when it can do many calculations at the same time."
+  explanation="Step 10 cannot start until step 9 has finished, so the work cannot be spread across the GPU's thousands of cores."
+/>
+
+<RunIt>
+
+```python
+memory, keep = 0.0, 0.5
+inputs = [1.0] + [0.0] * 5   # word 1, then 5 empty words
+for step, x in enumerate(inputs):
+    memory = keep * memory + x
+    print(step, round(memory, 4))
+```
+
+The memory goes `1.0, 0.5, 0.25, 0.125, 0.0625, 0.0312`: word 1 fading step by step.
+
+</RunIt>

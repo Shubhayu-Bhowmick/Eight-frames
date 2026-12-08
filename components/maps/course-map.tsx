@@ -65,6 +65,12 @@ export function CourseMap({ modules }: { modules: CourseModule[] }) {
                 )}
               </h3>
               <p className="text-sm leading-normal text-ink-soft">{m.question}</p>
+              {m.project && (
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  <span className="font-mono">Project · </span>
+                  {m.project.split(":")[0]}
+                </p>
+              )}
               {open && m.groups.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5" aria-label="Themes">
                   {m.groups.map((g) => (

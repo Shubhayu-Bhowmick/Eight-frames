@@ -1,7 +1,13 @@
 {
   "title": "Measurement",
   "question": "How do you know a change made it better?",
+  "frame": "You can only improve what you measure, so every change is judged against fixed examples with known answers.",
   "status": "soon",
-  "groups": [],
-  "bridge": ""
+  "groups": [
+    "Why measure",
+    "Building evals",
+    "Reading results"
+  ],
+  "project": "An eval harness: score two versions of Clause on ten questions with known answers.",
+  "bridge": "Every piece now works and can be measured. Module 8 puts them together into one private assistant."
 }

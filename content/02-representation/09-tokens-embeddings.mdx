@@ -1,0 +1,55 @@
+---
+title: Tokens and embeddings
+group: Toward transformers
+mentalModel: Text is split into tokens, and each token is turned into a learned vector, so words with similar meanings get similar numbers.
+---
+
+<WhereWeAre>
+Networks only do arithmetic on numbers. Before any architecture can read text, the text has to become numbers, and how we do that matters a lot.
+</WhereWeAre>
+
+<Question>
+How does text become numbers that a network can do useful math with?
+</Question>
+
+<MentalModel>
+A **tokenizer** splits text into **tokens**, often word pieces, so "unhappy" becomes "un" + "happy" and the piece "un" is reused in "unfair". Token IDs are only labels: "cat" = 4821 and "car" = 4822 are neighbors as numbers but not in meaning. So each ID looks up a learned **vector** in an **embedding table**, training moves similar words closer together, and closeness is measured with **cosine similarity**.
+</MentalModel>
+
+<WorkedExample title="Similarity as arithmetic">
+
+Use 2-number vectors (real models use hundreds or thousands): cat `(0.9, 0.8)`, dog `(0.8, 0.9)`, car `(0.9, −0.3)`.
+
+1. **Dot product** of cat and dog: `0.9 × 0.8 + 0.8 × 0.9 = 1.44`.
+2. **Lengths:** cat is `√(0.81 + 0.64) ≈ 1.204`, and dog is the same.
+3. **Cosine:** `1.44 ÷ (1.204 × 1.204) ≈ 0.99`, very similar.
+4. Cat and car: `(0.81 − 0.24) ÷ (1.204 × 0.949) ≈ 0.50`. They point in quite different directions.
+
+**Project step:** the lab below turns each contract clause for Clause into a vector of word counts and ranks clauses by cosine similarity to a question. Word counts are a crude stand-in for learned embeddings; Module 5 swaps in a real embedding model and keeps the same ranking code.
+
+</WorkedExample>
+
+<Interactive name="embedding-space" />
+
+<Check
+  id="embeddings-ids"
+  question="Why can't a network use token IDs like cat = 4821 and car = 4822 directly as numbers?"
+  options={[
+    "IDs are just labels, so close IDs would wrongly look similar in meaning",
+    "The IDs are too large for a computer",
+    "IDs change every time the model runs"
+  ]}
+  answer="IDs are just labels, so close IDs would wrongly look similar in meaning"
+  hint="What would arithmetic on 4821 and 4822 suggest about cats and cars?"
+  explanation="4821 and 4822 differ by 1, which suggests cat and car are almost the same. An embedding table gives each token a learned vector instead."
+/>
+
+<Check
+  id="embeddings-dot"
+  question="What is the dot product of (1, 2) and (3, 4)?"
+  answer={["11", "11.0"]}
+  hint="Multiply the first numbers together, multiply the second numbers together, then add."
+  explanation="1 × 3 + 2 × 4 = 3 + 8 = 11."
+/>
+
+<CodeLab lab="clause-vectors" />

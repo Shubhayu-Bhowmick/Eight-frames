@@ -1,0 +1,61 @@
+---
+title: "Activation: why the bend matters"
+group: Neural network basics
+mentalModel: Without an activation, any stack of layers collapses into one straight line; the activation's bend is what lets a network draw curves.
+---
+
+<WhereWeAre>
+In 2.1 every neuron ended with ReLU. This topic shows why that small bend matters so much.
+</WhereWeAre>
+
+<Question>
+Why not skip the activation and just stack weighted sums?
+</Question>
+
+<MentalModel>
+A weighted sum of weighted sums is still just one weighted sum, so a network without activations is no better than linear regression. **ReLU** switches on at one point, which puts a corner in the output. Many neurons give many corners, and enough corners can trace almost any shape.
+</MentalModel>
+
+<WorkedExample title="Two layers, with and without the bend">
+
+1. **No activation:** layer 1 computes `3x + 1`, and layer 2 computes `2 × (layer 1) − 4`. Together that is `6x − 2`, still one straight line.
+2. **With ReLU:** neuron 1 computes `ReLU(x)` and neuron 2 computes `ReLU(x − 1)`. The output neuron computes `1 × neuron 1 − 2 × neuron 2`.
+3. For `x` below 0 the output is flat at 0. Between 0 and 1 it rises to 1. Past 1 it falls. Two neurons, two corners.
+
+</WorkedExample>
+
+<Interactive name="relu-bend" />
+
+<Check
+  id="activation-collapse"
+  question="Layer 1 computes 2x + 1, and layer 2 multiplies that by 3 and adds 2, with no activation. What single formula is the whole network?"
+  options={["6x + 5", "5x + 3", "6x + 3"]}
+  answer="6x + 5"
+  hint="Substitute: 3 × (2x + 1) + 2."
+  explanation="3 × (2x + 1) + 2 = 6x + 3 + 2 = 6x + 5. Two layers without a bend are one straight line."
+/>
+
+<Check
+  id="activation-at-two"
+  question="In the two-neuron network with ReLU on, what is the output at x = 2?"
+  answer={["0", "0.0"]}
+  hint="Neuron 1 gives ReLU(2) and neuron 2 gives ReLU(2 − 1). Then compute 1 × neuron 1 − 2 × neuron 2."
+  explanation="Neuron 1 gives 2 and neuron 2 gives 1, so the output is 2 − 2 × 1 = 0."
+/>
+
+<RunIt>
+
+```python
+relu = lambda v: max(0, v)
+
+def net(x, use_relu=True):
+    act = relu if use_relu else (lambda v: v)
+    return 1 * act(x) - 2 * act(x - 1)
+
+for x in [-1, 0, 1, 2]:
+    print(x, net(x), net(x, use_relu=False))
+```
+
+With ReLU the outputs go `0, 0, 1, 0`: flat, up, down. Without it they go `3, 2, 1, 0`, a straight line.
+
+</RunIt>

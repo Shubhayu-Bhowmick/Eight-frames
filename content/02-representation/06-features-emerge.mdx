@@ -1,0 +1,69 @@
+---
+title: Features emerge from training
+group: Neural network basics
+mentalModel: Nobody tells a network what features to look for; weights that happen to lower the loss turn neurons into feature detectors.
+---
+
+<WhereWeAre>
+Backpropagation gives every weight a direction to move. This topic shows what those small moves build over time.
+</WhereWeAre>
+
+<Question>
+How does a network find features like edges or ears on its own?
+</Question>
+
+<MentalModel>
+Weights start random. Training nudges each one in whatever direction lowers the loss, so a neuron whose weights happen to respond to a useful pattern gets pushed further toward it. Real learned features are messier than clean "edge" or "ear" detectors, but the mechanism is the same.
+</MentalModel>
+
+<WorkedExample title="An edge detector appears">
+
+The task: look at a row of 6 pixels (0 = dark, 1 = bright) and say whether it contains a dark pixel followed by a bright one. One neuron with 2 random weights slides along the row, and an output neuron turns its strongest response into yes or no. We trained it on 200 rows:
+
+| Training step | Left weight | Right weight | Accuracy |
+|---|---|---|---|
+| Start | +0.40 | +0.51 | 57% |
+| 100 | −2.23 | +2.21 | 100% |
+| 3000 | −3.29 | +3.29 | 100% |
+
+The neuron turned itself into "right pixel minus left pixel", which is large exactly at a dark-to-bright edge. Nobody chose that; it was simply the setting that lowered the loss.
+
+Training is not magic, though. In 2 of 6 runs with other random starts, the neuron got stuck on a less useful pattern and stayed near 60%. Real networks have thousands of neurons, so plenty of them land on useful features.
+
+</WorkedExample>
+
+<Check
+  id="features-opposite-signs"
+  question="Why did the two weights end up with opposite signs?"
+  options={[
+    "So the neuron computes right pixel minus left pixel, which is large at a dark-to-bright edge",
+    "Because weights must always come in opposite pairs",
+    "Because the learning rate was too high"
+  ]}
+  answer="So the neuron computes right pixel minus left pixel, which is large at a dark-to-bright edge"
+  hint="Try a dark pixel (0) then a bright one (1) with weights −3.29 and +3.29."
+  explanation="−3.29 × 0 + 3.29 × 1 = 3.29 at an edge, and 0 when both pixels match. Opposite signs measure the difference."
+/>
+
+<Check
+  id="features-who-decided"
+  question="Who decided that this neuron should detect edges?"
+  options={["The programmer", "Nobody: training found that edge-detecting weights lower the loss", "The activation function"]}
+  answer="Nobody: training found that edge-detecting weights lower the loss"
+  hint="What was the only goal training had?"
+  explanation="Training only pushes weights downhill on the loss. Edge detection is what lowering this loss happened to require."
+/>
+
+<RunIt>
+
+```python
+w_left, w_right = -3.29, 3.29   # the weights training found (bias left out)
+rows = [[0, 0, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1], [1, 0, 0, 0, 0, 0]]
+for row in rows:
+    score = max(max(0, w_left * a + w_right * b) for a, b in zip(row, row[1:]))
+    print(row, round(score, 2))
+```
+
+The first row has a dark-to-bright edge and scores `3.29`; the other two score `0`.
+
+</RunIt>

@@ -1,0 +1,76 @@
+---
+title: "Depth: layers re-describe the input"
+group: Neural network basics
+mentalModel: Each layer re-describes its input with more useful numbers, so stacking layers builds complex features out of simple ones.
+---
+
+<WhereWeAre>
+In 2.3, one layer turned 784 numbers into 64. This topic asks why networks stack many layers instead of using one huge one.
+</WhereWeAre>
+
+<Question>
+Why stack many layers instead of one giant layer?
+</Question>
+
+<MentalModel>
+Layer 1 might detect edges, layer 2 combines edges into shapes, and layer 3 combines shapes into parts like ears, the way small helper functions build bigger ones. Each layer folds the curve it receives, so bends **multiply** with depth, while extra width only **adds** them. By the last layers, cats and dogs are described by numbers that sit far apart, so a simple boundary can split them.
+</MentalModel>
+
+<WorkedExample title="Folding, then a simple boundary">
+
+Give every layer the same two neurons. Each layer turns the curve it receives into a tent that goes up and down, so the peaks double:
+
+| Layers | Neurons | Peaks |
+|---|---|---|
+| 1 | 2 | 1 |
+| 2 | 4 | 2 |
+| 3 | 6 | 4 |
+| 4 | 8 | 8 |
+
+A single layer would need about 15 neurons to make 8 peaks; four layers do it with 8.
+
+The same idea makes recognition work. Imagine the last hidden layer describes each photo with two numbers, "ear pointiness" and "snout length": cats come out like `(0.9, 0.2)` and dogs like `(0.3, 0.9)`. Now one simple rule separates them: pointiness bigger than snout length means cat. Real learned features rarely have such clean names, but the idea holds.
+
+</WorkedExample>
+
+<Interactive name="depth-fold" />
+
+<Check
+  id="depth-fifth-layer"
+  question="Four layers with the same folding weights make 8 peaks. How many peaks does a fifth layer make?"
+  options={["9", "10", "16"]}
+  answer="16"
+  hint="Each new layer folds the whole curve it receives."
+  explanation="Every layer doubles the peaks: 1, 2, 4, 8, 16."
+/>
+
+<Check
+  id="depth-boundary"
+  question="After the hidden layers, a photo becomes (ear pointiness 0.85, snout length 0.25). Using the rule 'pointiness bigger than snout length means cat', what is it?"
+  options={["Cat", "Dog"]}
+  answer="Cat"
+  hint="Compare the two numbers."
+  explanation="0.85 is bigger than 0.25, so the rule says cat. The hard work was done by the layers that produced these two numbers."
+/>
+
+<RunIt>
+
+```python
+def layer(u):
+    return 2 * max(0, u) - 4 * max(0, u - 0.5)
+
+def peaks(depth, n=2001):
+    ys = []
+    for i in range(n):
+        v = i / (n - 1)
+        for _ in range(depth):
+            v = layer(v)
+        ys.append(v)
+    return sum(1 for i in range(1, n - 1) if ys[i - 1] < ys[i] >= ys[i + 1])
+
+print([peaks(d) for d in range(1, 5)])
+```
+
+This prints `[1, 2, 4, 8]`: the peaks double with every layer.
+
+</RunIt>

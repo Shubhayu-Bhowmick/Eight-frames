@@ -1,7 +1,13 @@
 {
   "title": "Generation",
   "question": "How does a model create new text?",
+  "frame": "An LLM generates by predicting the next token, sampling it, and repeating, and its context window is its only working memory.",
   "status": "soon",
-  "groups": [],
-  "bridge": ""
+  "groups": [
+    "Generating text",
+    "How LLMs are made",
+    "Limits"
+  ],
+  "project": "A tiny language model: learn next-word counts from contract text and generate with temperature.",
+  "bridge": "Generating one token at a time with billions of parameters is slow and memory-hungry. Module 4 is about what it costs to run a model, and how to make it fit on your machine."
 }

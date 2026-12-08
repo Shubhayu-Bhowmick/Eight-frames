@@ -1,7 +1,13 @@
 {
   "title": "Context",
   "question": "What decides an answer, and which part should you change?",
+  "frame": "An answer depends on four inputs (weights, context, sampling settings, and numerics), and you improve it by changing the cheapest one that works.",
   "status": "soon",
-  "groups": [],
-  "bridge": ""
+  "groups": [
+    "What decides the answer",
+    "Changing the context",
+    "Changing the weights"
+  ],
+  "project": "Retrieval with citations: find the clauses that answer a question and build a prompt that cites them.",
+  "bridge": "A model that only writes text can't look things up or take actions. Module 6 puts it in a loop with tools."
 }

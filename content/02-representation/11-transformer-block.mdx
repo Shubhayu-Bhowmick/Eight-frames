@@ -1,0 +1,71 @@
+---
+title: The transformer block
+group: Toward transformers
+mentalModel: A transformer is a stack of identical blocks, each one letting words share information through attention and then processing each word on its own.
+---
+
+<WhereWeAre>
+Attention is the key idea, but a full model needs a few more parts around it. This topic assembles them into the block that every modern LLM repeats dozens of times.
+</WhereWeAre>
+
+<Question>
+What exactly is inside a transformer, and why does it beat RNNs?
+</Question>
+
+<MentalModel>
+Each block does two things: **attention**, where words exchange information, and a small **MLP**, the plain network from 2.3, applied to each word separately. A **residual connection** adds each step's result to its input instead of replacing it, and **normalization** keeps the numbers in a stable range. Because all words are processed at once, transformers train fast on GPUs and never suffer the fading chain of an RNN.
+</MentalModel>
+
+<WorkedExample title="One sentence through the stack">
+
+1. **Tokens to vectors:** each token's embedding (2.9), plus a **position** signal, because attention by itself does not know word order.
+2. **Block 1:** attention mixes in context, then the MLP processes each word. The residual connection keeps the original meaning in the vector too.
+3. **Blocks 2 to N:** the same structure with different learned weights. Early blocks tend to capture grammar, later ones meaning.
+4. **Output:** the final vector of the last word is turned into a score for every token in the vocabulary. Module 3 turns those scores into text.
+
+Llama 3.1 8B, for example, has **32** of these blocks. Almost all of its 8 billion weights sit in the attention and MLP layers, which is why Module 4 counts them to work out memory.
+
+**Other architectures.** The same building blocks power other models: vision transformers read images as patches, and **diffusion models** generate images by removing noise step by step, often with a transformer doing the denoising. Each architecture is an assumption about how the parts of the data relate.
+
+</WorkedExample>
+
+<Check
+  id="transformer-parts"
+  question="Inside one transformer block, which part lets words share information with each other?"
+  options={["Attention", "The MLP", "Normalization"]}
+  answer="Attention"
+  hint="The MLP runs on each word separately."
+  explanation="Attention is where words look at each other. The MLP then processes each word on its own."
+/>
+
+<Check
+  id="transformer-position"
+  question="Why does a transformer add a position signal to each token's vector?"
+  options={[
+    "Attention alone treats the sentence as an unordered set, so word order would be lost",
+    "To make the vectors longer",
+    "To replace the embedding table"
+  ]}
+  answer="Attention alone treats the sentence as an unordered set, so word order would be lost"
+  hint="Would “dog bites man” and “man bites dog” look different to attention without it?"
+  explanation="Attention compares every word with every word, so without positions both sentences would produce the same scores."
+/>
+
+<RunIt>
+
+```python
+def block(vectors, attend, mlp):
+    mixed = [v + a for v, a in zip(vectors, attend(vectors))]   # attention + residual
+    return [m + mlp(m) for m in mixed]                          # MLP + residual
+
+attend = lambda vs: [sum(vs) / len(vs)] * len(vs)   # toy attention: equal weights
+mlp = lambda v: max(0, v - 1)                       # toy MLP: one ReLU neuron
+x = [1.0, 2.0, 3.0]
+for n in range(3):
+    x = block(x, attend, mlp)
+    print(n + 1, [round(v, 2) for v in x])
+```
+
+Each line shows the word vectors after one more block. Every block shares information across words and then processes each word alone. These toy numbers keep growing because there is no normalization step; real blocks normalize to keep them in range.
+
+</RunIt>

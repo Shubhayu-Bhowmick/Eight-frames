@@ -17,6 +17,12 @@ export function ModuleMap({ module: mod, nextModule }: { module: CourseModule; n
         <div data-anchor={`map:${mod.slug}`} className="max-w-2xl rounded-[18px] border-2 border-accent bg-surface-raised px-7 py-6 text-center">
           <p className="mb-2 font-mono text-xs text-accent">MODULE {mod.number} ASKS</p>
           <h1 className="m-0 font-display text-3xl font-bold leading-tight tracking-tight">{mod.question}</h1>
+          {mod.frame && (
+            <p className="mb-0 mt-4 border-t border-line pt-4 text-[15px] leading-relaxed text-ink-soft">
+              <span className="font-mono text-[11px] text-ink-muted">THE FRAME · </span>
+              {mod.frame}
+            </p>
+          )}
         </div>
         <div className="h-8 w-px bg-line-strong" aria-hidden="true" />
       </div>
@@ -71,6 +77,13 @@ export function ModuleMap({ module: mod, nextModule }: { module: CourseModule; n
           ))}
         </ol>
       </div>
+
+      {mod.project && (
+        <p className="mb-0 mt-8 rounded-xl border border-dashed border-line-strong px-4 py-3 text-sm leading-relaxed text-ink-soft">
+          <span className="font-mono text-[11px] text-ink-muted">PROJECT STEP · </span>
+          {mod.project}
+        </p>
+      )}
 
       {nextModule && (
         <div className="mt-8 flex flex-wrap items-center justify-end gap-3">

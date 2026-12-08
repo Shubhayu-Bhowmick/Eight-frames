@@ -1,11 +1,13 @@
 {
   "title": "Representation",
   "question": "How can a model build its own features from raw data?",
-  "status": "soon",
+  "frame": "Deep networks turn raw data into useful numbers layer by layer, and an architecture is an assumption about how the parts of the data relate.",
+  "status": "open",
   "groups": [
     "Neural network basics",
     "Architectures",
     "Toward transformers"
   ],
-  "bridge": "These networks recognize and represent data. Module 3 turns them into models that generate."
+  "project": "Clause vectors: turn contract clauses into vectors and find the most similar one.",
+  "bridge": "These networks recognize and represent data, but they don't create anything new. Module 3 turns a network into a model that generates text."
 }

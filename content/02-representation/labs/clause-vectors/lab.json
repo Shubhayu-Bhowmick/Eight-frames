@@ -1,0 +1,18 @@
+{
+  "title": "Clause vectors",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause, the contract assistant. Fill in the three functions so every clause becomes a vector of word counts, and the clauses most similar to a question come out on top.",
+  "hints": [
+    "vectorize: for every word v in vocab, count how often it appears in ws. A list comprehension does it: [ws.count(v) for v in vocab].",
+    "dot: pair up the numbers with zip(a, b), multiply each pair, and add them all with sum(...).",
+    "cosine: divide dot(a, b) by the two lengths multiplied together. A vector's length is dot(v, v) ** 0.5."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "returns", "name": "vectorize", "uses": ["ws", "vocab"], "label": "vectorize counts each vocabulary word", "message": "vectorize should return one count per word in vocab, counted in ws." },
+    { "kind": "returns", "name": "dot", "uses": ["a", "b"], "label": "dot multiplies a and b", "message": "dot should multiply matching numbers of a and b and add them up." },
+    { "kind": "returns", "name": "cosine", "uses": ["dot", "a", "b"], "label": "cosine divides by the lengths", "message": "cosine should use dot(a, b) and the lengths of a and b." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

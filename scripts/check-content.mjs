@@ -98,6 +98,8 @@ for (const folder of moduleFolders) {
       }
     }
 
+    if (/<[A-Z][A-Za-z]*\b[^>]*\\"/.test(content))
+      fail(file, 'a component attribute contains \\" which MDX cannot read. Use curly quotes (“ ”) or single quotes inside the text instead.');
     for (const m of content.matchAll(/<Interactive\b[^>]*\bname="([^"]+)"/g))
       if (!WIDGETS.has(m[1])) fail(file, `<Interactive name="${m[1]}"> is not a known widget. Known widgets: ${[...WIDGETS].join(", ")}`);
 
@@ -120,7 +122,7 @@ for (const folder of moduleFolders) {
         for (const key of ["title", "task"]) if (!meta[key]) fail(`${labWhere}/lab.json`, `is missing "${key}"`);
         if (!Array.isArray(meta.checks) || meta.checks.length === 0) fail(`${labWhere}/lab.json`, `needs a "checks" list`);
         for (const c of meta.checks ?? []) {
-          if (!["no-placeholders", "assigns", "steps"].includes(c.kind)) fail(`${labWhere}/lab.json`, `unknown check kind "${c.kind}"`);
+          if (!["no-placeholders", "assigns", "steps", "returns"].includes(c.kind)) fail(`${labWhere}/lab.json`, `unknown check kind "${c.kind}"`);
           if (!c.message) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no message`);
           if (!c.label) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no label (shown when it passes)`);
         }

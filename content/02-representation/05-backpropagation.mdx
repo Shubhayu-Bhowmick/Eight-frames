@@ -1,0 +1,69 @@
+---
+title: "Backpropagation: blame flows backward"
+group: Neural network basics
+mentalModel: Backpropagation passes the error backward through the network, so every weight learns which way to move, even in the earliest layers.
+---
+
+<WhereWeAre>
+Stacking layers raises a question: the loss is measured only at the output, so how do the early layers know how to change?
+</WhereWeAre>
+
+<Question>
+If the loss is only measured at the output, how do the first layers learn?
+</Question>
+
+<MentalModel>
+The training loop from Module 1 still runs: predict, measure, compute gradients, step. **Backpropagation** computes every weight's gradient by passing the blame backward along the arrows, scaled by each weight it passes through. Each weight then takes its own small step, and a bigger error means bigger steps, just like the loss bowl in 1.4.
+</MentalModel>
+
+<WorkedExample title="Blame through two weights">
+
+A two-weight chain: `h = w1 × x`, then `y = w2 × h`. Start with `x = 2`, `w1 = 1.5`, `w2 = 2`, and a target of 5.
+
+1. **Forward:** `h = 1.5 × 2 = 3`, then `y = 2 × 3 = 6`. The error is `6 − 5 = 1`.
+2. **Last weight:** `grad_w2 = 2 × error × h = 2 × 1 × 3 = 6`.
+3. **Pass the blame back** to `h`: `2 × error × w2 = 2 × 1 × 2 = 4`.
+4. **First weight:** `grad_w1 = 4 × x = 8`.
+5. **Step** with a learning rate of 0.01: `w2 = 2 − 0.06 = 1.94` and `w1 = 1.5 − 0.08 = 1.42`.
+
+The new prediction is `1.94 × 1.42 × 2 ≈ 5.51`, so the error shrinks from 1 to about 0.51 in one step.
+
+</WorkedExample>
+
+<Check
+  id="backprop-blame"
+  question="The output is too high. Which earlier neuron gets more of the blame: one connected to the output by weight 3, or one by weight 0.1?"
+  options={["The one with weight 3", "The one with weight 0.1"]}
+  answer="The one with weight 3"
+  hint="Blame passing backward is scaled by the weight it travels through."
+  explanation="The blame is multiplied by the connecting weight, so the neuron behind weight 3 gets 30 times more."
+/>
+
+<Check
+  id="backprop-grad"
+  question="Same chain (h = 3, y = 6), but the target is 4 instead of 5. What is grad_w2?"
+  answer={["12", "12.0"]}
+  hint="The error is 6 − 4. Then grad_w2 = 2 × error × h."
+  explanation="The error is 2, so grad_w2 = 2 × 2 × 3 = 12."
+/>
+
+<RunIt>
+
+```python
+x, target, lr = 2.0, 5.0, 0.01
+w1, w2 = 1.5, 2.0
+for step in range(3):
+    h = w1 * x                 # forward pass
+    y = w2 * h
+    error = y - target
+    grad_w2 = 2 * error * h    # blame on the last weight
+    blame_h = 2 * error * w2   # blame passed back to h
+    grad_w1 = blame_h * x      # blame on the first weight
+    w1 -= lr * grad_w1
+    w2 -= lr * grad_w2
+    print(step, round(y, 3), round(w1, 3), round(w2, 3))
+```
+
+Each line shows the prediction moving toward 5 as both weights adjust.
+
+</RunIt>

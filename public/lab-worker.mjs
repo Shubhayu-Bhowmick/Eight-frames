@@ -30,14 +30,22 @@ def check_code(code, checks):
                   and isinstance(n.value.left, ast.Name) and n.value.left.id == name):
                 yield n
 
+    def returns_of(name):
+        for n in ast.walk(tree):
+            if isinstance(n, ast.FunctionDef) and n.name == name:
+                for r in ast.walk(n):
+                    if isinstance(r, ast.Return) and r.value is not None:
+                        yield r
+
     placeholders = sorted({n.lineno for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value is Ellipsis})
     results = []
     for c in checks:
         kind = c.get("kind")
         if kind == "no-placeholders":
             ok, line = not placeholders, (placeholders[0] if placeholders else None)
-        elif kind in ("assigns", "steps"):
-            nodes = list(assigned(c["name"]) if kind == "assigns" else stepped(c["name"]))
+        elif kind in ("assigns", "steps", "returns"):
+            finder = {"assigns": assigned, "steps": stepped, "returns": returns_of}[kind]
+            nodes = list(finder(c["name"]))
             needed = set(c.get("uses", []))
             ok = any(needed <= _names_in(n.value) for n in nodes)
             line = nodes[0].lineno if nodes else None
