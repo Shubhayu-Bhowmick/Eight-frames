@@ -1,0 +1,47 @@
+---
+title: Baselines and regression tests
+group: Reading results
+mentalModel: Every change is compared with a baseline on the same questions, and any question that was right and is now wrong is a regression to explain before shipping.
+---
+
+<WhereWeAre>
+You have questions and a grader. This topic turns them into the habit that keeps a system improving instead of drifting.
+</WhereWeAre>
+
+<Question>
+How do I decide whether to keep a change?
+</Question>
+
+<MentalModel>
+The **baseline** is the score of the version you have now. A new version must beat it on the same questions, and you also list every **regression**: a question the baseline got right that the new version gets wrong. A higher total with a regression can still be worse for the user who asks that question, so each regression gets a look before you ship.
+</MentalModel>
+
+<WorkedExample title="Clause A against Clause B">
+
+1. **A, the model alone:** 4 of 10. It invents payment terms and IP ownership.
+2. **B, with retrieval:** 9 of 10. A clear improvement in total.
+3. **Regression:** Q8. A said "kept secret" (pass); B said "keep it confidential" (fail).
+4. **Diagnosis:** B's answer is correct; the grader was too strict (7.3). After accepting "confidential", B scores 10 of 10 with no regressions, and B becomes the new baseline.
+
+</WorkedExample>
+
+<Interactive name="eval-scorecard" />
+
+<Check
+  id="baseline-regression"
+  question="Version A got questions 1, 2, and 5 right. Version B got 1, 3, 4, and 5 right. Which question is a regression?"
+  answer={["2", "Q2", "question 2"]}
+  hint="Find a question A got right that B got wrong."
+  explanation="Question 2 was right in A and wrong in B. B's total is higher, but question 2 still needs a look."
+/>
+
+<Check
+  id="baseline-new"
+  question="B beats the baseline with no unexplained regressions. What happens next?"
+  options={["B becomes the new baseline for the next change", "Delete the eval", "Keep A as the baseline forever"]}
+  answer="B becomes the new baseline for the next change"
+  hint="What should the next change be compared with?"
+  explanation="Each accepted version becomes the bar the next change must clear."
+/>
+
+<CodeLab lab="eval-harness" />

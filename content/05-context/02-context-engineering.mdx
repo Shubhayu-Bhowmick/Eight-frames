@@ -1,0 +1,62 @@
+---
+title: Context engineering
+group: What decides the answer
+mentalModel: Context engineering is choosing exactly what goes into the window, in what order, within a token budget, because the model sees nothing else.
+---
+
+<WhereWeAre>
+In 5.1 the context was the cheapest input to change. This topic shows what a well-built context contains.
+</WhereWeAre>
+
+<Question>
+What should I actually put in the prompt, and in what order?
+</Question>
+
+<MentalModel>
+A context usually has a **system prompt** (role and rules), the relevant **documents**, a few **examples** of good answers, the recent **conversation**, and the **question**. Each part costs tokens from a fixed budget, and space must be left for the answer. Clear rules, only relevant documents, and the question near the end usually beat a longer prompt.
+</MentalModel>
+
+<WorkedExample title="Clause's context, within 8,192 tokens">
+
+| Part | Tokens | Why |
+|---|---|---|
+| System prompt: role, "answer only from the clauses", "cite like [1]", "say Not in the contract" | 120 | Rules that apply to every answer |
+| 2 examples of a good cited answer | 150 | Shows the format instead of describing it |
+| 3 retrieved clauses (5.4) | 60 | Only what this question needs |
+| Last 6 turns of conversation | 600 | Enough for follow-up questions |
+| The question | 15 | Placed last, closest to the answer |
+| Reserved for the answer | 1,000 | The answer shares the same window |
+
+The prompt is 945 tokens, and with the 1,000 reserved for the answer that is 1,945, far under the limit. Pasting the whole 40-page contract instead would use most of the window, slow down prefill (4.4), and bury the relevant clause among irrelevant ones.
+
+</WorkedExample>
+
+<Check
+  id="ctx-budget"
+  question="A context has an 8,192-token window. The prompt uses 7,500 tokens. How many tokens are left for the answer?"
+  answer={["692"]}
+  hint="The answer must fit in the same window as the prompt."
+  explanation="8,192 − 7,500 = 692 tokens. A long answer would be cut off."
+/>
+
+<Check
+  id="ctx-examples"
+  question="Clause keeps forgetting to cite clauses. What is the cheapest fix to try first?"
+  options={["Add a rule and two examples of cited answers to the prompt", "Fine-tune the model", "Switch to a bigger model"]}
+  answer="Add a rule and two examples of cited answers to the prompt"
+  hint="Showing the format is cheaper than changing the weights."
+  explanation="Rules plus examples in the context fix most format problems in minutes, at no cost."
+/>
+
+<RunIt>
+
+```python
+BUDGET, ANSWER_RESERVE = 8192, 1000
+parts = {"system": 120, "examples": 150, "clauses": 60, "history": 600, "question": 15}
+used = sum(parts.values())
+print("used:", used, "| left for the answer:", BUDGET - used, "| reserve met:", BUDGET - used >= ANSWER_RESERVE)
+```
+
+This prints the total used and checks that at least 1,000 tokens remain for the answer.
+
+</RunIt>

@@ -1,0 +1,23 @@
+Answer using only the numbered clauses below. Cite them like [1].
+If they do not contain the answer, say: Not in the contract.
+
+[1] Payment is due within 45 days of the invoice date.
+
+Question: When is payment due?
+----------------------------------------
+Answer using only the numbered clauses below. Cite them like [1].
+If they do not contain the answer, say: Not in the contract.
+
+[1] The customer may terminate immediately if the supplier breaches confidentiality.
+[2] The supplier shall indemnify the customer against all third party claims.
+[3] Either party may terminate this agreement with 30 days written notice.
+
+Question: Can the customer terminate early?
+----------------------------------------
+Answer using only the numbered clauses below. Cite them like [1].
+If they do not contain the answer, say: Not in the contract.
+
+(no matching clauses found)
+
+Question: Who owns the intellectual property?
+----------------------------------------

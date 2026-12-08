@@ -1,0 +1,17 @@
+{
+  "title": "Retrieval with citations",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause. Finish retrieve, which picks the clauses most similar to a question, and build_prompt, which numbers them so the model can cite them. Run it: the third question finds nothing, so the model is told to say so instead of guessing.",
+  "hints": [
+    "retrieve: sorted(scored, reverse=True) puts the highest score first, because each item is (score, index). Add [:k] to keep the first k.",
+    "build_prompt: enumerate(ids, start=1) gives pairs (1, i), (2, i), ... Build one string per pair: f\"[{n}] {CLAUSES[i]}\".",
+    "Notice what retrieval misses: the question says \"payment\" but clause 8 says \"payments\", so word counting does not match them. Learned embeddings fix this."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "assigns", "name": "top", "uses": ["scored", "k"], "label": "top keeps the k best scores", "message": "top should sort scored from highest to lowest and keep the first k." },
+    { "kind": "assigns", "name": "lines", "uses": ["ids", "CLAUSES"], "label": "lines numbers each retrieved clause", "message": "lines should build one numbered line, like \"[1] ...\", for each index in ids." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

@@ -1,0 +1,63 @@
+---
+title: The four inputs and determinism
+group: What decides the answer
+mentalModel: "Every answer comes from four inputs: the weights, the context, the sampling settings, and the numerics; change one and the answer can change."
+---
+
+<WhereWeAre>
+Module 4 got a model running on your machine. Module 5 asks what decides the answers it gives, and which of those things you should change.
+</WhereWeAre>
+
+<Question>
+Why does the same question sometimes get a different answer, and what can I control?
+</Question>
+
+<MentalModel>
+The **weights** hold what the model learned, the **context** holds everything you send it, the **sampling** settings (3.3) decide how it picks tokens, and the **numerics** (4.2) decide how exactly the arithmetic is done. At temperature 0 the same inputs usually give the same answer, but a different number format, batch size, or machine can flip a near-tie between two tokens. So "deterministic" means **all four** inputs are fixed, and logged.
+</MentalModel>
+
+<WorkedExample title="“What is the notice period?”">
+
+1. **Context:** without clause 1, the model guesses: "usually 30 days" in one run, "typically 60 to 90 days" in another. With clause 1 in the prompt, every run says "30 days written notice".
+2. **Sampling:** at temperature 1 the wording varies run to run; at temperature 0 it repeats.
+3. **Numerics:** the same model in FP16 and in Q4_K_M can choose a different word where two candidates score almost the same.
+4. **Weights:** a model fine-tuned on your reports answers in your format, "Notice period: 30 days", but it does not learn the facts of a contract it has never seen.
+
+The cheapest input to change is the context, so that is where the rest of this module starts.
+
+</WorkedExample>
+
+<Interactive name="four-inputs" />
+
+<Check
+  id="inputs-fix-facts"
+  question="Clause invents notice periods for contracts it has never seen. Which input fixes this most directly?"
+  options={["The context: put the contract's clauses in the prompt", "The sampling: lower the temperature", "The numerics: use FP16"]}
+  answer="The context: put the contract's clauses in the prompt"
+  hint="Where can a model read facts it never learned in training?"
+  explanation="Lower temperature only makes the same guess repeatable. The facts must be in the context."
+/>
+
+<Check
+  id="inputs-repeat"
+  question="You run the same prompt at temperature 0 on a laptop and on a server and get slightly different wording. Which input most likely differs?"
+  options={["The numerics (number format or hardware arithmetic)", "The weights were retrained", "The context window is larger"]}
+  answer="The numerics (number format or hardware arithmetic)"
+  hint="Temperature 0 removes randomness from sampling. What else can change the scores slightly?"
+  explanation="Different hardware, batch sizes, or number formats round differently, which can flip a near-tie between two tokens."
+/>
+
+<RunIt>
+
+```python
+a = (0.1 + 0.2) + 0.3
+b = 0.1 + (0.2 + 0.3)
+print(a, b, a == b)
+
+scores = {"thirty": a, "30": b}          # two tokens whose scores were added in different orders
+print("greedy picks:", max(scores, key=scores.get))
+```
+
+The same three numbers added in a different order give `0.6000000000000001` and `0.6`. GPUs add in different orders depending on hardware and batch size, so when two tokens are this close, the winner can flip even at temperature 0.
+
+</RunIt>

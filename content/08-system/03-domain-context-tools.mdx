@@ -1,0 +1,62 @@
+---
+title: Context and tools for your domain
+group: Assemble
+mentalModel: To adapt the assistant to any profession, swap in that profession's documents, questions, and tools; the system around them stays the same.
+---
+
+<WhereWeAre>
+Clause reviews contracts, but the same system can serve an accountant, a researcher, or you. This topic shows what changes and what doesn't.
+</WhereWeAre>
+
+<Question>
+How do I turn Clause into an assistant for a different job?
+</Question>
+
+<MentalModel>
+Three things change for each domain: the **documents** retrieval searches, the **tools** the agent may use, and the **eval questions** that define correct answers. The model, the loop, the guard rails, and the measurement habit stay the same. Start with read-only tools, and add tools with side effects only behind a user's approval.
+</MentalModel>
+
+<WorkedExample title="One system, three professions">
+
+| | Documents to retrieve | Tools | Example eval question |
+|---|---|---|---|
+| Lawyer | Contracts, precedents, the firm's templates | Clause search, a matter database (SQL) | "What is the notice period in the Acme contract?" → "30 days" |
+| Accountant | Policies, chart of accounts, past journals | Ledger lookup (SQL), a calculator | "Which account does a laptop purchase go to?" → "fixed assets" |
+| Researcher | Papers and lab notes | Paper search, a browser for public databases | "Which buffer did the March protocol use?" → the protocol's answer |
+
+All three run the same Module 8 checks: fits the machine, cites its sources, denies unsafe tools, stops after N steps, and beats its baseline.
+
+</WorkedExample>
+
+<Check
+  id="domain-change"
+  question="You adapt Clause for an accountant. Which part usually stays exactly the same?"
+  options={["The agent loop and its guard rails", "The documents", "The eval questions"]}
+  answer="The agent loop and its guard rails"
+  hint="Which parts depend on the profession, and which are general?"
+  explanation="Documents, tools, and eval questions are domain-specific; the loop, limits, and logging are not."
+/>
+
+<Check
+  id="domain-tools"
+  question="A new tool would post entries into the accounting ledger. How should it be added?"
+  options={["Behind a user approval step, with its own eval questions", "Allowed freely, like the read-only tools", "It can't be added to an agent"]}
+  answer="Behind a user approval step, with its own eval questions"
+  hint="Posting entries is a side effect, like send_email."
+  explanation="Tools with side effects need a person to approve each use, and evals that check they are used correctly."
+/>
+
+<RunIt>
+
+```python
+def make_assistant(name, documents, tools, eval_questions):
+    return {"name": name, "documents": len(documents), "tools": sorted(tools),
+            "evals": len(eval_questions), "max_steps": 5, "approval_needed": ["post_entry", "send_email"]}
+
+print(make_assistant("Clause", ["contract.txt"], {"search_clauses", "get_clause"}, range(10)))
+print(make_assistant("Ledger", ["policies.txt", "accounts.csv"], {"lookup_account", "calculate"}, range(25)))
+```
+
+Only the domain inputs differ; the limits and approval rules are shared.
+
+</RunIt>

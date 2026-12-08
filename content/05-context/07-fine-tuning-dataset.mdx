@@ -1,0 +1,64 @@
+---
+title: Building a fine-tuning dataset
+group: Changing the weights
+mentalModel: A fine-tuned model copies its examples, so a few hundred clean, consistent examples beat thousands of messy ones.
+---
+
+<WhereWeAre>
+LoRA makes training cheap. What the model learns is decided entirely by the examples you give it, so this last Module 5 topic is about building them.
+</WhereWeAre>
+
+<Question>
+What does fine-tuning data look like, and how much do I need?
+</Question>
+
+<MentalModel>
+Each example is one conversation in the model's chat format, written as one line of **JSONL**: the input you expect, and the exact answer you want. Split it into **training** and **validation** sets, and keep your eval questions out of both, or the eval will flatter the model. Quality matters most: every inconsistency in the examples becomes an inconsistency in the model.
+</MentalModel>
+
+<WorkedExample title="Clause's memo-style examples">
+
+1. **One example** (one line in `train.jsonl`):
+   `{"messages": [{"role": "user", "content": "Clauses: [1] Payment is due within 45 days... Question: When is payment due?"}, {"role": "assistant", "content": "Payment: 45 days from invoice [1]."}]}`
+2. **Size:** 600 approved answers. Shuffle, then split 80/20: **480** for training and **120** for validation, which shows whether the model is learning or memorizing (1.7's overfitting, again).
+3. **Hold-out:** the 10 eval questions from Module 7 appear in neither file.
+4. **Clean:** remove duplicates, fix contradictions, and keep the exact format you want, citations included.
+
+</WorkedExample>
+
+<Check
+  id="dataset-split"
+  question="You have 500 examples and split them 80/20. How many go to validation?"
+  answer={["100"]}
+  hint="20% of 500."
+  explanation="500 × 0.2 = 100 validation examples, and 400 for training."
+/>
+
+<Check
+  id="dataset-leak"
+  question="Your eval questions accidentally end up in the training data. What happens?"
+  options={["The eval score looks better than the model really is", "Training fails with an error", "Nothing: it doesn't matter"]}
+  answer="The eval score looks better than the model really is"
+  hint="The model has seen the exact answers."
+  explanation="The model can memorize those answers, so the eval no longer measures how it handles new questions."
+/>
+
+<RunIt>
+
+```python
+import json, random
+
+random.seed(0)
+examples = [
+    {"messages": [{"role": "user", "content": f"Question {i}"}, {"role": "assistant", "content": f"Answer {i} [1]."}]}
+    for i in range(600)
+]
+random.shuffle(examples)
+train, valid = examples[:480], examples[480:]
+print(len(train), len(valid))
+print(json.dumps(train[0]))
+```
+
+This prints the split sizes, `480 120`, and one example as it would appear in `train.jsonl`.
+
+</RunIt>

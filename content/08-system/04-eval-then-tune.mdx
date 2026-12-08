@@ -1,0 +1,64 @@
+---
+title: Eval first, then tune
+group: Assemble
+mentalModel: Improve the system in order, measure, fix the cheapest cause, measure again, and reach for fine-tuning only when the eval says nothing cheaper works.
+---
+
+<WhereWeAre>
+The parts are chosen. This topic is the working loop you use from now on to make the assistant better, which is Module 1's training loop applied to a whole system.
+</WhereWeAre>
+
+<Question>
+In what order should I improve my assistant?
+</Question>
+
+<MentalModel>
+Run the eval to get a **baseline**, then read the failures and sort them by cause: missing knowledge, wrong format, wrong tool use, or grading mistakes. Fix the cheapest cause first and run the eval again, keeping only changes that raise the score without unexplained regressions. Fine-tune only when the remaining failures are about **style or skill** and examples in the prompt can't fix them.
+</MentalModel>
+
+<WorkedExample title="Clause's improvement log">
+
+| Step | Change | Score | Kept? |
+|---|---|---|---|
+| 1 | Baseline: the model alone | 4/10 | n/a |
+| 2 | Add retrieval with citations (5.4) | 9/10 | Yes |
+| 3 | "Be concise" in the prompt | 7/10 | No: lost citations (7.1) |
+| 4 | Accept "confidential" for "secret" in the grader (7.3) | 10/10 | Yes |
+| 5 | Grow the eval to 40 questions with real user questions | 34/40 | New baseline |
+| 6 | 4 of the 6 failures are memo-format failures | | Candidate for LoRA (5.5) |
+
+</WorkedExample>
+
+<Check
+  id="improve-first"
+  question="Most of your assistant's failures are questions about documents it never saw. What do you fix first?"
+  options={["Retrieval", "Fine-tuning", "The temperature"]}
+  answer="Retrieval"
+  hint="Which rung fixes missing knowledge?"
+  explanation="Missing knowledge is a context problem, so retrieval is the cheapest fix that works."
+/>
+
+<Check
+  id="improve-grow"
+  question="Clause reaches 10 of 10. What is the best next step?"
+  options={["Grow the eval with real user questions", "Stop measuring", "Fine-tune right away"]}
+  answer="Grow the eval with real user questions"
+  hint="A perfect score on 10 questions has a wide margin (7.5)."
+  explanation="A bigger, more realistic eval finds the failures that 10 questions miss."
+/>
+
+<RunIt>
+
+```python
+log = [("baseline", 4), ("retrieval", 9), ("be concise", 7), ("grader fix", 10)]
+baseline = log[0][1]
+for change, score in log[1:]:
+    kept = score > baseline
+    print(f"{change:11} {score}/10 {'kept' if kept else 'reverted'}")
+    if kept:
+        baseline = score
+```
+
+Each change is kept only if it beats the current baseline, which then moves up.
+
+</RunIt>

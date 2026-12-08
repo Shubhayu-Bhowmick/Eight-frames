@@ -2,7 +2,7 @@
   "title": "System",
   "question": "How do the frames become one private assistant?",
   "frame": "A private assistant is a model that fits your machine, context with your knowledge, tuning only if needed, a loop that acts, and evals that prove it works.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "Assemble",
     "Ship"

@@ -1,0 +1,46 @@
+---
+title: Determinism, logging, and shipping
+group: Ship
+mentalModel: Shipping means writing down every input that decides an answer, the model file, settings, prompt, tools, and eval score, so the system behaves the same tomorrow and can be checked.
+---
+
+<WhereWeAre>
+Clause passes its checks. Before you rely on it, you pin down every input from 5.1, so it doesn't change under you.
+</WhereWeAre>
+
+<Question>
+How do I make sure the assistant I tested is the one I run?
+</Question>
+
+<MentalModel>
+Pin the **model file** (name, quantization, and checksum), the **settings** (temperature, context length), the **system prompt** and tool list, and the **eval score** that approved them, in one configuration. Log every request with that configuration's version, so an odd answer can be traced and replayed. Then run it **offline**: with the network off, a local model, local documents, and local tools must still work.
+</MentalModel>
+
+<WorkedExample title="Clause's shipped configuration">
+
+1. **Check the configuration in code:** the lab below rejects a draft that needs 11.1 GB, runs at temperature 0.7, allows `send_email`, and scores below the baseline.
+2. **Write it for the runtime:** an Ollama **Modelfile** sets `FROM llama3.1:8b`, `PARAMETER temperature 0.2`, `PARAMETER num_ctx 8192`, and the `SYSTEM` prompt. `ollama create clause -f Modelfile` builds it, and `ollama run clause` runs it.
+3. **Version everything:** the Modelfile, the eval set, and the documents index go in git, together with the eval score.
+4. **Offline test:** turn off Wi-Fi and run the 10 eval questions again. Same score means nothing depends on the internet.
+
+</WorkedExample>
+
+<Check
+  id="ship-pin"
+  question="A month later, Clause answers differently. You logged the config version with each request. What do you check first?"
+  options={["Whether any pinned input changed: model file, settings, prompt, tools, or documents", "Whether the model became smarter", "Nothing: models change by themselves"]}
+  answer="Whether any pinned input changed: model file, settings, prompt, tools, or documents"
+  hint="A local model's weights only change if you change the file."
+  explanation="Answers come from the four inputs; with everything pinned and logged, the changed input can be found."
+/>
+
+<Check
+  id="ship-offline"
+  question="Why run the eval with the network turned off?"
+  options={["To prove the assistant doesn't depend on any online service", "To make it faster", "Because Ollama needs it"]}
+  answer="To prove the assistant doesn't depend on any online service"
+  hint="The goal is a private assistant."
+  explanation="If the score is the same offline, the model, documents, and tools are all on your machine."
+/>
+
+<CodeLab lab="assemble-clause" />

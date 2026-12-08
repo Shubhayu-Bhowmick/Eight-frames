@@ -129,7 +129,7 @@ for (const folder of moduleFolders) {
         for (const key of ["title", "task"]) if (!meta[key]) fail(`${labWhere}/lab.json`, `is missing "${key}"`);
         if (!Array.isArray(meta.checks) || meta.checks.length === 0) fail(`${labWhere}/lab.json`, `needs a "checks" list`);
         for (const c of meta.checks ?? []) {
-          if (!["no-placeholders", "assigns", "steps", "returns"].includes(c.kind)) fail(`${labWhere}/lab.json`, `unknown check kind "${c.kind}"`);
+          if (!["no-placeholders", "assigns", "steps", "returns", "function-uses"].includes(c.kind)) fail(`${labWhere}/lab.json`, `unknown check kind "${c.kind}"`);
           if (!c.message) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no message`);
           if (!c.label) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no label (shown when it passes)`);
         }

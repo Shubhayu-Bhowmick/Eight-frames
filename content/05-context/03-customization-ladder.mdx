@@ -1,0 +1,72 @@
+---
+title: The customization ladder
+group: Changing the context
+mentalModel: Climb the customization ladder one rung at a time, prompt, examples, retrieval, tools, fine-tuning, and stop at the cheapest rung that fixes the problem.
+---
+
+<WhereWeAre>
+You have four inputs and a context to fill. This topic orders every way of customizing a model from cheapest to most expensive.
+</WhereWeAre>
+
+<Question>
+Should I fine-tune the model on my documents, or is there an easier way?
+</Question>
+
+<MentalModel>
+Each rung fixes a different kind of problem: **prompts** and **examples** fix instructions and format, **retrieval** fixes missing knowledge, and **tools** fix live data and actions. **Fine-tuning** changes the weights to teach a consistent style or narrow skill, and **pretraining** a new model is almost never the answer. Most "my model doesn't know our stuff" problems are retrieval problems, not fine-tuning problems.
+</MentalModel>
+
+<WorkedExample title="Three professionals, three rungs">
+
+1. **A lawyer** wants answers about this week's contracts. The facts change every week, so that is **retrieval**: fine-tuning would bake in last week's contracts and still hallucinate.
+2. **An accountant** wants transactions sorted into the firm's 40 categories in an exact format. Prompt plus 5 examples gets 85% right; if evals show the rest needs consistent judgment across thousands of transactions, **LoRA fine-tuning** on a few hundred labeled examples is justified.
+3. **A researcher** wants the current price of a reagent. That needs live data, so it is a **tool**.
+
+Each step up costs more time and data, and is harder to change later.
+
+</WorkedExample>
+
+<Interactive name="ladder" />
+
+<Check
+  id="ladder-knowledge"
+  question="Your model doesn't know what is in your company's policy documents, which change monthly. Which rung fits?"
+  options={["Retrieval", "Fine-tuning", "Pretraining"]}
+  answer="Retrieval"
+  hint="The facts change often and must be cited."
+  explanation="Retrieval puts the current documents in the context at question time, and updating it is just re-indexing."
+/>
+
+<Check
+  id="ladder-order"
+  question="Which order goes from cheapest to most expensive?"
+  options={[
+    "Prompt, examples, retrieval, tools, fine-tuning, pretraining",
+    "Fine-tuning, prompt, retrieval, pretraining",
+    "Retrieval, pretraining, prompt, fine-tuning"
+  ]}
+  answer="Prompt, examples, retrieval, tools, fine-tuning, pretraining"
+  hint="Changing text is cheaper than changing weights."
+  explanation="Everything that changes the context is cheaper than changing the weights, and pretraining is by far the most expensive."
+/>
+
+<RunIt>
+
+```python
+LADDER = [
+    ("prompt", {"ignores instructions", "wrong format"}),
+    ("retrieval", {"missing knowledge", "needs citations"}),
+    ("tools", {"needs live data", "must take actions"}),
+    ("fine-tuning", {"style examples can't teach"}),
+]
+
+def cheapest_fix(problem):
+    return next((rung for rung, fixes in LADDER if problem in fixes), "measure first: is it really a model problem?")
+
+for p in ["wrong format", "missing knowledge", "needs live data", "slow answers"]:
+    print(f"{p:18} -> {cheapest_fix(p)}")
+```
+
+The last problem is not on the ladder: slow answers are a Module 4 problem.
+
+</RunIt>

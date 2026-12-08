@@ -1,0 +1,50 @@
+---
+title: Retrieval
+group: Changing the context
+mentalModel: Retrieval finds the few passages most similar to the question and puts them in the context, so the model answers from your documents and can cite them.
+---
+
+<WhereWeAre>
+Retrieval was the rung for missing knowledge. This topic builds it, reusing the vectors from 2.9.
+</WhereWeAre>
+
+<Question>
+How does a model answer from documents it was never trained on?
+</Question>
+
+<MentalModel>
+Before any question, documents are split into small **chunks** and each chunk is turned into a vector (an **embedding**) and stored. At question time, the question becomes a vector too, the closest chunks are found by **cosine similarity**, and the top few go into the prompt with numbers so the model can **cite** them. This pattern is often called **RAG**, retrieval-augmented generation.
+</MentalModel>
+
+<WorkedExample title="“Can the customer terminate early?”">
+
+1. **Chunks:** each of the eight clauses is one chunk.
+2. **Score:** with word-count vectors (small words removed), clause 7 ("The customer may terminate immediately…") scores highest.
+3. **Prompt:** the top 3 clauses are numbered [1] to [3], with the rule "answer only from these, cite them, or say Not in the contract".
+4. **Misses:** word counts don't know that "payment" and "payments" are related. A real **embedding model** maps meaning, not spelling, so it would find both.
+
+At scale, the vectors live in a **vector database**, or in a normal database with a vector extension; for exact facts like dates and amounts, a plain **SQL** query can beat similarity search.
+
+</WorkedExample>
+
+<Interactive name="retrieval" />
+
+<Check
+  id="retrieval-why-cite"
+  question="Why number the retrieved clauses in the prompt?"
+  options={["So the model can cite which clause supports its answer, and you can check it", "To make the prompt shorter", "Because the model can only read numbers"]}
+  answer="So the model can cite which clause supports its answer, and you can check it"
+  hint="What does the user need in order to trust an answer?"
+  explanation="Citations let the user, and your evals, check every claim against the source."
+/>
+
+<Check
+  id="retrieval-none"
+  question="Retrieval finds no clause about intellectual property. What should Clause answer?"
+  options={["Not in the contract", "Its best guess about typical IP terms", "Nothing at all"]}
+  answer="Not in the contract"
+  hint="The prompt tells the model what to do when the clauses don't contain the answer."
+  explanation="Saying the answer is missing is correct behavior. Guessing would be a hallucination."
+/>
+
+<CodeLab lab="retrieval-citations" />

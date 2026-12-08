@@ -1,0 +1,84 @@
+---
+title: "Capstone: your own private assistant"
+group: Ship
+mentalModel: You now hold every frame, from one neuron to a private assistant, and you can extend the system one measured change at a time.
+---
+
+<WhereWeAre>
+This is the last topic. You run Clause, or your own version of it, on your own machine, offline, and see where to go next.
+</WhereWeAre>
+
+<Question>
+What are the exact steps to run my assistant on my own computer?
+</Question>
+
+<MentalModel>
+Install a runtime, download a model that fits, build it with your Modelfile, and connect your retrieval code to its local API. Run your eval offline, and keep its score as your baseline. Every extension after this, a new tool, more documents, a fine-tuned adapter, goes through the same loop: change, measure, keep or revert.
+</MentalModel>
+
+<WorkedExample title="From zero to Clause, offline">
+
+1. **Install** a local runtime, for example Ollama or llama.cpp, from its official site.
+2. **Download** the model you chose in the 4.7 lab: `ollama pull llama3.1:8b`.
+3. **Build** Clause from the Modelfile printed by the 8.5 lab: `ollama create clause -f Modelfile`.
+4. **Connect** retrieval: the script below retrieves clauses (5.4), builds the cited prompt, and sends it to `http://localhost:11434`.
+5. **Measure:** run your eval questions through it, offline, and record the score.
+
+**Where to go next:** add an embedding model for better retrieval; add a SQL or browser tool behind the guard rails; fine-tune a LoRA adapter for your house style once the eval asks for it; or swap the clauses for your own field's documents.
+
+</WorkedExample>
+
+<Check
+  id="capstone-order"
+  question="What is the right order for the last steps?"
+  options={[
+    "Download a model that fits, build it with the Modelfile, connect retrieval, then run the eval offline",
+    "Fine-tune first, then pick a model",
+    "Run the eval before installing anything"
+  ]}
+  answer="Download a model that fits, build it with the Modelfile, connect retrieval, then run the eval offline"
+  hint="Each step needs the one before it."
+  explanation="The model must exist before it can be configured, connected, and measured."
+/>
+
+<Check
+  id="capstone-next"
+  question="You want Clause to look up contract dates in your matter database. How do you add this safely?"
+  options={[
+    "Add a read-only SQL tool to the allow-list, add eval questions for it, and keep it only if the score holds",
+    "Give the model the database password in the prompt",
+    "Fine-tune the model on the database"
+  ]}
+  answer="Add a read-only SQL tool to the allow-list, add eval questions for it, and keep it only if the score holds"
+  hint="Use every frame: tools, guard rails, and measurement."
+  explanation="A read-only tool behind the allow-list, checked by new eval questions, extends the system without losing what already works."
+/>
+
+<RunIt>
+
+```python
+# Run on your own machine after `ollama create clause -f Modelfile`.
+import json, urllib.request
+
+CLAUSES = ["Either party may terminate this agreement with 30 days written notice.",
+           "Payment is due within 45 days of the invoice date."]   # use all your clauses here
+
+def retrieve(question, k=3):
+    q = set(question.lower().strip("?").split())
+    scored = sorted(((len(q & set(c.lower().rstrip(".").split())), c) for c in CLAUSES), reverse=True)
+    return [c for score, c in scored[:k] if score > 0]
+
+def ask_clause(question):
+    sources = "\n".join(f"[{n}] {c}" for n, c in enumerate(retrieve(question), start=1)) or "(no matching clauses found)"
+    body = {"model": "clause", "stream": False,
+            "messages": [{"role": "user", "content": f"{sources}\n\nQuestion: {question}"}]}
+    req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req))["message"]["content"]
+
+print(ask_clause("When is payment due?"))
+```
+
+Retrieval, the cited prompt, and the model all run on your computer; the system prompt and settings come from the Modelfile.
+
+</RunIt>

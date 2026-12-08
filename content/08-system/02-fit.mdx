@@ -1,0 +1,60 @@
+---
+title: "Fit: pick the model"
+group: Assemble
+mentalModel: Pick the biggest instruct model whose weights, KV cache, and overhead fit your usable memory with a responsive speed, then confirm it on your eval.
+---
+
+<WhereWeAre>
+The system frame starts with fit, because nothing else matters if the model can't run. This topic turns Module 4's arithmetic into a decision.
+</WhereWeAre>
+
+<Question>
+Which exact model should I download for my machine?
+</Question>
+
+<MentalModel>
+Start from your **usable memory**, about two thirds to three quarters of a laptop's RAM, or a graphics card's VRAM. Add up **weights + KV cache + overhead** for each candidate, drop the ones that don't fit, and estimate speed as **bandwidth ÷ model size**. Among the survivors, pick an **instruct** model with a license that allows your use, and let your eval choose between close candidates.
+</MentalModel>
+
+<WorkedExample title="Three laptops, three answers">
+
+| Machine | Usable | Bandwidth | Good fit at Q4_K_M with 8K context |
+|---|---|---|---|
+| 16 GB laptop, CPU only | ~11 GB | 90 GB/s | 8B (6.5 GB), about 18 tokens/s at most: usable, but slow |
+| MacBook M5, 16 GB | ~11 GB | 153 GB/s | 8B (6.5 GB), up to about 31 tokens/s |
+| MacBook M5 Pro, 48 GB | ~36 GB | 307 GB/s | 32B (22.6 GB), up to about 15 tokens/s, or 14B (11.1 GB) for about 34 |
+
+A bigger model is not automatically better for your task: if an 8B and a 14B both score 9 of 10 on your eval, the 8B is faster and leaves more memory free. (Bandwidths are vendor specs as of December 2026.)
+
+</WorkedExample>
+
+<Check
+  id="fit-choose"
+  question="A model needs 12.3 GB in total, and your laptop can spare 11 GB. What are your options?"
+  options={["A smaller model, a smaller quantization, or a shorter context", "Run it anyway; it will be fine", "Raise the temperature"]}
+  answer="A smaller model, a smaller quantization, or a shorter context"
+  hint="Which parts of the total can you shrink?"
+  explanation="Weights shrink with fewer parameters or bits, and the KV cache shrinks with a shorter context."
+/>
+
+<Check
+  id="fit-speed"
+  question="A 9 GB model runs on a machine with 270 GB/s of bandwidth. What is its decode speed, at most?"
+  answer={["30", "30 tokens/s"]}
+  hint="Bandwidth ÷ model size."
+  explanation="270 ÷ 9 = 30 tokens per second, at most."
+/>
+
+<RunIt>
+
+```python
+candidates = {"8B": (4.9, 128), "14B": (9.0, 192), "32B": (19.9, 256)}  # weights GB, KV KiB per token
+usable, bandwidth, context = 36, 307, 8192
+for name, (weights, kib) in candidates.items():
+    total = weights + kib * 1024 * context / 1e9 + 0.5
+    print(f"{name:>3}: {total:5.1f} GB  {'fits' if total <= usable else 'too big'}  up to {bandwidth / weights:4.0f} tokens/s")
+```
+
+On the 48 GB MacBook, all three fit; the eval decides between them.
+
+</RunIt>

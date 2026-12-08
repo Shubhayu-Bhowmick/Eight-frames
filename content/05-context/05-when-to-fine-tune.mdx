@@ -1,0 +1,72 @@
+---
+title: When to fine-tune
+group: Changing the weights
+mentalModel: Fine-tuning teaches behavior, such as a format, a style, or a narrow skill; it is a poor way to teach facts that change.
+---
+
+<WhereWeAre>
+Retrieval changes what the model reads. The last rungs change the weights themselves, and this topic is about when that is worth it.
+</WhereWeAre>
+
+<Question>
+When is fine-tuning actually the right tool?
+</Question>
+
+<MentalModel>
+**Fine-tuning** continues training an existing model on your own examples, so it learns to respond the way they do. It is good at making a model **consistently** follow a format, a tone, or a narrow task, and can let a small model match a bigger one on that task. It is bad at storing facts: they blur, go stale, and can't be cited, so facts still come from retrieval.
+</MentalModel>
+
+<WorkedExample title="Clause's checklist before fine-tuning">
+
+1. **Is there an eval?** Clause scores 9 out of 10 with retrieval (Module 7). Without an eval, you could not tell whether tuning helped.
+2. **What fails?** The remaining failures are about format: answers ramble instead of following the firm's two-line memo style.
+3. **Did cheaper rungs fail?** Two examples in the prompt fixed half of them; the rest vary too much to show in a prompt.
+4. **Is there data?** The firm has 600 approved memo-style answers. A few hundred good examples is a typical starting point for a narrow style.
+
+Only now is fine-tuning justified, and the target is **style**, not knowledge.
+
+</WorkedExample>
+
+<Check
+  id="ft-facts"
+  question="Why is fine-tuning a poor way to teach a model your current contract terms?"
+  options={[
+    "Facts learned in weights blur, go stale when terms change, and can't be cited",
+    "Fine-tuning can only change the temperature",
+    "Fine-tuning deletes the model's language skills"
+  ]}
+  answer="Facts learned in weights blur, go stale when terms change, and can't be cited"
+  hint="Compare with retrieval, which reads the documents at question time."
+  explanation="Retrieval always reads the current text and can cite it; weights only approximately remember what they were trained on."
+/>
+
+<Check
+  id="ft-first"
+  question="What must exist before you fine-tune?"
+  options={["An eval that shows the problem and can show the fix", "A bigger GPU than you have", "A pretrained model of your own"]}
+  answer="An eval that shows the problem and can show the fix"
+  hint="How would you know the fine-tuned model is better?"
+  explanation="Without an eval, you cannot tell whether fine-tuning helped, or what it broke."
+/>
+
+<RunIt>
+
+```python
+def should_fine_tune(has_eval, failure_type, cheaper_rungs_tried, examples):
+    if not has_eval:
+        return "No: build an eval first (Module 7)."
+    if failure_type == "missing facts":
+        return "No: use retrieval."
+    if not cheaper_rungs_tried:
+        return "Not yet: try prompts and examples first."
+    if examples < 200:
+        return "Not yet: collect more good examples."
+    return "Yes: fine-tune for " + failure_type + "."
+
+print(should_fine_tune(True, "missing facts", True, 600))
+print(should_fine_tune(True, "memo style", True, 600))
+```
+
+The first case is a retrieval problem; the second is a real fine-tuning case.
+
+</RunIt>

@@ -2,7 +2,7 @@
   "title": "Context",
   "question": "What decides an answer, and which part should you change?",
   "frame": "An answer depends on four inputs (weights, context, sampling settings, and numerics), and you improve it by changing the cheapest one that works.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "What decides the answer",
     "Changing the context",

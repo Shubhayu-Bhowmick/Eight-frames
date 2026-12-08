@@ -1,0 +1,59 @@
+---
+title: LoRA and QLoRA
+group: Changing the weights
+mentalModel: LoRA freezes the model and trains two thin matrices per layer whose product nudges the frozen weights, so fine-tuning needs a tiny fraction of the memory.
+---
+
+<WhereWeAre>
+You decided fine-tuning is justified. Training all 8 billion weights would need far more memory than a laptop has, and this topic shows the trick that makes it fit.
+</WhereWeAre>
+
+<Question>
+How can I fine-tune an 8B model on a laptop?
+</Question>
+
+<MentalModel>
+**LoRA** (low-rank adaptation) leaves each big weight matrix frozen and trains two thin matrices, `A` (d × r) and `B` (r × d), whose product is added to it; the **rank** r is small, such as 16. **QLoRA** also stores the frozen model in 4 bits (4.2), so an 8B model can be fine-tuned in roughly 6 GB of GPU memory. The result is a small **adapter** file that a runtime loads on top of the base model.
+</MentalModel>
+
+<WorkedExample title="One matrix, then a whole adapter">
+
+1. **One 4096 × 4096 matrix:** full fine-tuning trains 16,777,216 numbers. LoRA with r = 16 trains `16 × (4096 + 4096) = 131,072`, about **0.78%**.
+2. **A whole adapter** for Llama 3.1 8B, rank 16 on two matrices per layer (the query projection, 4096 × 4096, and the value projection, 4096 × 1024) across 32 layers: `32 × (131,072 + 81,920) ≈ 6.8 million` numbers, about **14 MB** in FP16.
+3. **Tools:** on a Mac, **MLX LM** runs `mlx_lm.lora --model <model> --train --data <folder>`; on NVIDIA GPUs, **Unsloth** is a popular choice. Ollama can load an adapter with an `ADAPTER` line in a Modelfile. (Check each tool's docs; commands change.)
+
+</WorkedExample>
+
+<Interactive name="lora-params" />
+
+<Check
+  id="lora-count"
+  question="A 2048 × 2048 matrix gets a rank-8 LoRA. How many numbers does LoRA train for it?"
+  answer={["32768", "32,768"]}
+  hint="r × (d + d)."
+  explanation="8 × (2048 + 2048) = 32,768, versus 4,194,304 for the full matrix."
+/>
+
+<Check
+  id="qlora-what"
+  question="What does the Q in QLoRA add?"
+  options={["The frozen base model is stored in 4 bits to save memory", "It trains every weight", "It removes the adapters"]}
+  answer="The frozen base model is stored in 4 bits to save memory"
+  hint="Think back to quantization in 4.2."
+  explanation="QLoRA quantizes the frozen weights, so the base model takes about a quarter of the memory while the adapters train."
+/>
+
+<RunIt>
+
+```python
+def lora_params(d_in, d_out, r):
+    return r * (d_in + d_out)
+
+per_layer = lora_params(4096, 4096, 16) + lora_params(4096, 1024, 16)   # query + value
+total = 32 * per_layer
+print(f"{total:,} numbers, about {total * 2 / 1e6:.0f} MB in FP16")
+```
+
+This prints `6,815,744 numbers, about 14 MB in FP16`.
+
+</RunIt>

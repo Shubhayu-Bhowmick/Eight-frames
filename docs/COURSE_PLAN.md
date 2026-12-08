@@ -1,6 +1,6 @@
 # 8 Frames: course plan
 
-From one neuron to your own offline LLM. This file is the blueprint for all eight modules: what each one teaches, the mental model (frame) it leaves behind, how it connects to the others, and the step it adds to the running project.
+From one neuron to your own offline LLM. All eight modules are built and open: 59 topics, 33 interactive widgets, and 8 code labs. This file is the blueprint for all eight modules: what each one teaches, the mental model (frame) it leaves behind, how it connects to the others, and the step it adds to the running project.
 
 ## The big picture
 
@@ -52,7 +52,7 @@ All labs use the Python standard library only, so they run for real in the brows
 
 ## Module by module
 
-### Module 1: Learning (10 topics, done)
+### Module 1: Learning (10 topics)
 
 Why models · parameters · error and loss · gradient · learning rate · training loop (lab) · overfitting · classical model families · learning signals · why features fail on raw images.
 

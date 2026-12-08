@@ -1,0 +1,64 @@
+---
+title: Small eval sets and benchmarks
+group: Reading results
+mentalModel: A score from a small eval is noisy, and a public benchmark measures general skill, not your task, so read both with care.
+---
+
+<WhereWeAre>
+You can now compare versions. This last Module 7 topic is about how far to trust the numbers.
+</WhereWeAre>
+
+<Question>
+Version B scored 8 of 10 and version C scored 9 of 10. Is C better?
+</Question>
+
+<MentalModel>
+With few questions, luck moves the score a lot: a system that is truly right 80% of the time often scores anywhere from about 55% to 100% on 10 questions. The spread shrinks with the **square root** of the number of questions, so 4 times the questions halves the noise. **Public benchmarks** score models on general tests, which helps pick candidates, but only your own task eval says how they do on your work.
+</MentalModel>
+
+<WorkedExample title="How much is one question worth?">
+
+1. **10 questions, 80% accuracy:** the typical range is `80% ± 25` points. One question more or less is noise.
+2. **100 questions:** `80% ± 8` points.
+3. **400 questions:** `80% ± 4` points, so a 5-point gain starts to mean something.
+4. **Benchmarks** such as general knowledge or coding tests are useful for shortlisting models, but their questions may have leaked into training data, and none of them are about your contracts.
+
+So with small sets, look at **which** questions changed, not just the total.
+
+</WorkedExample>
+
+<Interactive name="eval-noise" />
+
+<Check
+  id="noise-quarter"
+  question="Your eval's margin is ±10 points with 50 questions. Roughly what is it with 200 questions?"
+  options={["±5 points", "±2.5 points", "±10 points"]}
+  answer="±5 points"
+  hint="4 times the questions; the noise shrinks with the square root."
+  explanation="√4 = 2, so the margin halves, from about ±10 to ±5 points."
+/>
+
+<Check
+  id="noise-benchmark"
+  question="A model tops a public benchmark. What should you still do before using it in Clause?"
+  options={["Run your own task eval on it", "Nothing: the benchmark proves it", "Fine-tune it immediately"]}
+  answer="Run your own task eval on it"
+  hint="What does the benchmark actually test?"
+  explanation="Benchmarks test general skills; only your eval tests your questions, your documents, and your grading."
+/>
+
+<RunIt>
+
+```python
+import math
+
+def margin(p, n):
+    return 1.96 * math.sqrt(p * (1 - p) / n)   # typical 95% range around the score
+
+for n in [10, 100, 400]:
+    print(f"{n:4} questions: 80% ± {margin(0.8, n) * 100:.0f} points")
+```
+
+This prints ±25, ±8, and ±4 points.
+
+</RunIt>

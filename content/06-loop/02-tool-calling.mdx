@@ -1,0 +1,68 @@
+---
+title: Structured outputs and tool calling
+group: The loop
+mentalModel: Tool calling works because the model is shown each tool's name, description, and argument schema, and it answers with JSON that code can check.
+---
+
+<WhereWeAre>
+In 6.1 the model wrote tool calls as JSON. This topic shows how it knows which tools exist, and how the harness makes sure the JSON is valid.
+</WhereWeAre>
+
+<Question>
+How does the model know what tools it has, and what if it writes broken JSON?
+</Question>
+
+<MentalModel>
+The harness sends **tool definitions** with every request: a name, a plain description, and a **JSON Schema** for the arguments. The model replies with a call that should match that schema, and the harness **validates** it before running anything. Many runtimes can also **constrain** decoding so only tokens that keep the JSON valid can be sampled.
+</MentalModel>
+
+<WorkedExample title="Defining get_clause">
+
+1. **Definition:** `{"name": "get_clause", "description": "Return the text of contract clause n.", "parameters": {"type": "object", "properties": {"n": {"type": "integer", "minimum": 1, "maximum": 8}}, "required": ["n"]}}`
+2. **A good call:** `{"tool": "get_clause", "args": {"n": 3}}` passes validation and runs.
+3. **A bad call:** `{"tool": "get_clause", "args": {"n": "three"}}` fails: `n` must be an integer. The harness sends the error back as the tool result, and the model usually corrects itself on the next step.
+4. **Descriptions matter:** the model chooses tools by reading their descriptions, so a vague description leads to wrong calls.
+
+</WorkedExample>
+
+<Check
+  id="tools-validate"
+  question="The model calls get_clause with n = 12, but the contract has 8 clauses. What should the harness do?"
+  options={["Reject it and return an error message as the tool result", "Run it anyway", "Crash the program"]}
+  answer="Reject it and return an error message as the tool result"
+  hint="The schema says n is between 1 and 8."
+  explanation="Validation catches it, and returning the error lets the model try again with a valid argument."
+/>
+
+<Check
+  id="tools-choose"
+  question="How does the model decide which tool to call?"
+  options={["It reads the tool names and descriptions in its context", "It inspects the tools' source code", "It picks at random"]}
+  answer="It reads the tool names and descriptions in its context"
+  hint="Everything the model knows during a run comes from its weights and its context."
+  explanation="Tool definitions are part of the context, so clear names and descriptions directly improve tool choice."
+/>
+
+<RunIt>
+
+```python
+import json
+
+def validate(call):
+    if call.get("tool") != "get_clause":
+        return "unknown tool"
+    n = call.get("args", {}).get("n")
+    if not isinstance(n, int) or not 1 <= n <= 8:
+        return "n must be an integer from 1 to 8"
+    return "ok"
+
+for text in ['{"tool": "get_clause", "args": {"n": 3}}', '{"tool": "get_clause", "args": {"n": "three"}}', '{"tool": "get_clause"']:
+    try:
+        print(validate(json.loads(text)))
+    except json.JSONDecodeError:
+        print("not valid JSON")
+```
+
+The three calls give `ok`, a schema error, and a JSON error. Each message would go back to the model as the tool result.
+
+</RunIt>

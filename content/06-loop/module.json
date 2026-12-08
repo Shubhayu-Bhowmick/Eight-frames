@@ -2,7 +2,7 @@
   "title": "Loop",
   "question": "How does a model look things up and take actions?",
   "frame": "An agent is a model in a loop (observe, decide, act, repeat) with tools it may use and limits it may not cross.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "The loop",
     "Tools and memory",

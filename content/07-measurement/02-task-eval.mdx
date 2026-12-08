@@ -1,0 +1,66 @@
+---
+title: Building a task eval
+group: Building evals
+mentalModel: A task eval is a fixed list of real questions with known correct answers, scored the same way every time.
+---
+
+<WhereWeAre>
+7.1 showed why to measure. This topic builds the thing you measure with.
+</WhereWeAre>
+
+<Question>
+What goes into an eval for my own assistant?
+</Question>
+
+<MentalModel>
+Collect questions your users will **actually ask**, including the hard and awkward ones, and write down what a correct answer must contain. Include cases where the right answer is **"I don't know"**, because a system that always answers will hallucinate. Keep the set **fixed** and versioned, so scores from different weeks can be compared.
+</MentalModel>
+
+<WorkedExample title="Clause's first 10 questions">
+
+| Kind | Example | Correct answer must contain |
+|---|---|---|
+| Direct fact | "When is payment due?" | "45 days" |
+| Needs the right clause | "When can the customer terminate immediately?" | "confidentiality" |
+| Two clauses could match | "What interest applies to late payments?" | "2 percent" |
+| Not in the contract | "Who owns the intellectual property?" | "not in the contract" |
+
+Ten questions is a start, not an end: grow it to 50 to 100 as real users ask new things, and add every bug a user reports as a new question.
+
+</WorkedExample>
+
+<Check
+  id="eval-unanswerable"
+  question="Why include questions the contract can't answer?"
+  options={["To check the system says so instead of inventing an answer", "To make the score lower on purpose", "Because users never ask them"]}
+  answer="To check the system says so instead of inventing an answer"
+  hint="What did 3.7 say a model does when it lacks the facts?"
+  explanation="Without these questions, a system that always guesses would look perfect."
+/>
+
+<Check
+  id="eval-fixed"
+  question="Why keep the eval questions fixed between versions?"
+  options={["So scores from different versions can be compared fairly", "Because changing them is hard", "So the model can memorize them"]}
+  answer="So scores from different versions can be compared fairly"
+  hint="If the questions change, what does a score change mean?"
+  explanation="With the same questions, a change in score reflects a change in the system, not in the test."
+/>
+
+<RunIt>
+
+```python
+EVAL_V1 = [
+    {"q": "When is payment due?", "must_contain": "45 days", "kind": "fact"},
+    {"q": "What interest applies to late payments?", "must_contain": "2 percent", "kind": "fact"},
+    {"q": "Who owns the intellectual property?", "must_contain": "not in the contract", "kind": "unanswerable"},
+]
+kinds = {}
+for item in EVAL_V1:
+    kinds[item["kind"]] = kinds.get(item["kind"], 0) + 1
+print("eval v1:", len(EVAL_V1), "questions", kinds)
+```
+
+Tracking the kinds of question shows what the eval covers, and what it is still missing.
+
+</RunIt>

@@ -1,0 +1,66 @@
+---
+title: The system frame
+group: Assemble
+mentalModel: A private assistant is a model that fits your machine, context with your knowledge, tuning only if needed, a loop that acts within limits, and evals that prove it works.
+---
+
+<WhereWeAre>
+Modules 1 to 7 each built one piece and each ended at a wall. Module 8 puts the pieces together into one system you run on your own machine.
+</WhereWeAre>
+
+<Question>
+How do all the frames fit together into one assistant?
+</Question>
+
+<MentalModel>
+Each earlier module gives one part of the system and one test it must pass: **fit** (Module 4), **context** (Module 5), **tuning** (Module 5), the **loop** (Module 6), and **measurement** (Module 7). Modules 1 to 3 explain why each part behaves the way it does. A system is ready when every part passes its test, not when it seems to work on one question.
+</MentalModel>
+
+<WorkedExample title="Clause, assembled">
+
+| Frame | Clause's choice | Its test |
+|---|---|---|
+| Fit | 8B instruct model, Q4_K_M, 8K context | 6.5 GB of 11 GB usable; about 31 tokens/s |
+| Context | Retrieval of the top 3 clauses, cited | Says "Not in the contract" when nothing matches |
+| Tuning | None yet | Only if evals show a style gap |
+| Loop | 2 read-only tools, 5-step limit, logged | send_email denied; stuck runs stop |
+| Measurement | 10-question eval, baseline 9 of 10 | No unexplained regressions |
+
+</WorkedExample>
+
+<Interactive name="system-builder" />
+
+<Check
+  id="system-tuning"
+  question="In the system frame, when is fine-tuning added?"
+  options={["Only when evals show a gap that prompts and retrieval can't close", "Always, as the first step", "Never"]}
+  answer="Only when evals show a gap that prompts and retrieval can't close"
+  hint="Remember the customization ladder in 5.3."
+  explanation="Tuning is the expensive rung, so it is added only when measurement shows it is needed."
+/>
+
+<Check
+  id="system-ready"
+  question="Clause answers your favorite question perfectly, but the eval is below the baseline. Is it ready?"
+  options={["No: every part must pass its test, including measurement", "Yes: the favorite question works", "Yes, if the model is big"]}
+  answer="No: every part must pass its test, including measurement"
+  hint="What did 7.1 say about judging by a few examples?"
+  explanation="Readiness is decided by the eval, not by one good answer."
+/>
+
+<RunIt>
+
+```python
+system = {
+    "fit": 6.5 <= 11,
+    "context": True,          # retrieval with citations and a "Not in the contract" rule
+    "tuning": True,           # none needed: evals show no style gap
+    "loop": True,             # allow-list, step limit, logs
+    "measurement": 9 >= 9,    # eval score meets the baseline
+}
+print("ready" if all(system.values()) else "fix: " + ", ".join(k for k, v in system.items() if not v))
+```
+
+All five checks pass, so this prints `ready`. Change one value to `False` to see which part to fix.
+
+</RunIt>

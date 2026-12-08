@@ -1,0 +1,4 @@
+version A: 4/10 correct
+version B: 9/10 correct
+regressions: [8]
+  Q8: What must happen to confidential information? expected 'secret', B said: Each party must keep it confidential [1].

@@ -1,0 +1,60 @@
+---
+title: When "better" is worse
+group: Why measure
+mentalModel: A change that improves the answer you are looking at can quietly break answers you are not looking at, so judging by a few examples is not measuring.
+---
+
+<WhereWeAre>
+Module 6 ended with many moving parts: prompt, retrieval, tools, settings, maybe an adapter. Module 7 is about knowing whether a change to any of them helped.
+</WhereWeAre>
+
+<Question>
+I tried my change on a couple of questions and it looked better. Isn't that enough?
+</Question>
+
+<MentalModel>
+LLM systems are sensitive: a small prompt edit changes the context for **every** question, not just the one you were fixing. Checking a few favorite examples by eye, often called "vibe checking", misses the questions that got worse. The fix is the same as in Module 1: **measure** against fixed examples with known answers before deciding.
+</MentalModel>
+
+<WorkedExample title="“Be concise”">
+
+1. Clause's answers felt long, so a line was added to the system prompt: "Be concise."
+2. The three answers checked by hand were shorter and still correct. It looked like an improvement.
+3. Scored on all 10 eval questions, accuracy dropped from 9 to 7: two answers now skipped the citation and one said "30 days" without "written notice".
+4. The change was reverted, and "Be concise, but always cite clauses" scored 9 again, with shorter answers.
+
+Module 1 adjusted weights only after measuring the loss. The same rule applies to every change you make to a system.
+
+</WorkedExample>
+
+<Check
+  id="vibes-why"
+  question="Why did checking three answers by hand miss the problem?"
+  options={["The change affected every question, and the broken ones weren't among the three", "The model was broken", "Three answers is too many to read"]}
+  answer="The change affected every question, and the broken ones weren't among the three"
+  hint="Which questions does a system prompt change affect?"
+  explanation="A prompt change affects all questions. Only a fixed set covering many cases shows what got worse."
+/>
+
+<Check
+  id="vibes-rule"
+  question="What should happen before keeping any change to Clause?"
+  options={["Score it on the fixed eval set and compare with the current version", "Ask the model whether it is better", "Read one answer"]}
+  answer="Score it on the fixed eval set and compare with the current version"
+  hint="Module 1's loop: measure, then adjust."
+  explanation="Comparing scores on the same fixed questions shows whether the change helped overall, and what it broke."
+/>
+
+<RunIt>
+
+```python
+before = [True, True, True, True, True, True, True, True, False, True]
+after  = [True, True, True, False, True, True, False, True, False, True]
+looked_at = [0, 1, 2]                      # the three questions checked by hand
+print("by eye:", all(after[i] for i in looked_at))
+print("measured:", sum(before), "->", sum(after), "out of", len(before))
+```
+
+By eye the change passes; measured, accuracy falls from 9 to 7, as in the worked example.
+
+</RunIt>

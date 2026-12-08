@@ -2,7 +2,7 @@
   "title": "Measurement",
   "question": "How do you know a change made it better?",
   "frame": "You can only improve what you measure, so every change is judged against fixed examples with known answers.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "Why measure",
     "Building evals",

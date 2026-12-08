@@ -1,0 +1,69 @@
+---
+title: Deciding what counts as correct
+group: Building evals
+mentalModel: The grader is part of the eval; too strict and correct answers fail, too loose and wrong answers pass, so the grading rule needs as much care as the questions.
+---
+
+<WhereWeAre>
+Each eval question has a known answer. Free-text answers can say the same thing in many ways, so this topic is about how to score them.
+</WhereWeAre>
+
+<Question>
+How do I score an answer that is right but worded differently?
+</Question>
+
+<MentalModel>
+The simplest graders check that the answer **contains** the key fact, after lowercasing and normalizing numbers, and they are fast and repeatable. When wording varies more, add **accepted alternatives**, check **citations** separately, or use a **rubric** scored by a person or by another model (an **LLM judge**). An LLM judge is itself a model that can be wrong, so check it against human grades on a sample first.
+</MentalModel>
+
+<WorkedExample title="Three graders, one answer">
+
+Question: "What must happen to confidential information?" Expected fact: "secret".
+
+1. **Contains "secret":** the answer "Each party must keep it confidential [1]" **fails**, but it is correct.
+2. **Contains "secret" or "confidential":** it **passes**. The rule now matches what a lawyer would accept.
+3. **Citation check:** a separate check confirms the answer cites [1], the clause that was retrieved.
+
+Every time a grade looks wrong, decide whether the system or the grader is at fault, and fix that one.
+
+</WorkedExample>
+
+<Check
+  id="grader-strict"
+  question="Expected: “45 days”. Answer: “Forty-five days from the invoice [1].” What does a plain “contains 45 days” check say?"
+  options={["Fail, although the answer is correct", "Pass", "It can't be checked"]}
+  answer="Fail, although the answer is correct"
+  hint="Does “Forty-five days” contain the characters “45 days”?"
+  explanation="The text never contains “45”. Normalizing number words to digits before comparing fixes this grader."
+/>
+
+<Check
+  id="grader-judge"
+  question="What should you do before trusting an LLM judge?"
+  options={["Compare its grades with human grades on a sample", "Nothing: models are always right about grading", "Use a high temperature"]}
+  answer="Compare its grades with human grades on a sample"
+  hint="A judge is also a model."
+  explanation="Checking agreement with people shows whether the judge's grades can be trusted for this task."
+/>
+
+<RunIt>
+
+```python
+WORDS = {"forty-five": "45", "thirty": "30", "two": "2"}
+
+def normalize(text):
+    text = text.lower()
+    for word, digit in WORDS.items():
+        text = text.replace(word, digit)
+    return text
+
+def is_correct(answer, accepted):
+    return any(a.lower() in normalize(answer) for a in accepted)
+
+print(is_correct("Forty-five days from the invoice [1].", ["45 days"]))
+print(is_correct("Each party must keep it confidential [1].", ["secret", "confidential"]))
+```
+
+Both answers now pass: one through number normalization, one through an accepted alternative.
+
+</RunIt>

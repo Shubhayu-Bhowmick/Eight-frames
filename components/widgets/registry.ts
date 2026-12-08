@@ -1,11 +1,17 @@
 import type { ComponentType } from "react";
+import { AgentTrace } from "./agent-trace";
 import { Attention } from "./attention";
 import { ContextWindow } from "./context-window";
 import { DepthFold } from "./depth-fold";
 import { EdgeFilter } from "./edge-filter";
 import { EmbeddingSpace } from "./embedding-space";
+import { EvalNoise } from "./eval-noise";
+import { EvalScorecard } from "./eval-scorecard";
+import { FourInputs } from "./four-inputs";
 import { GpuMemory } from "./gpu-memory";
 import { KMeans } from "./k-means";
+import { Ladder } from "./ladder";
+import { LoraParams } from "./lora-params";
 import { LossBars } from "./loss-bars";
 import { LossBowl } from "./loss-bowl";
 import { ModelFamilies } from "./model-families";
@@ -15,13 +21,16 @@ import { Overfitting } from "./overfitting";
 import { ParameterExplorer } from "./parameter-explorer";
 import { PixelShift } from "./pixel-shift";
 import { PrefillDecode } from "./prefill-decode";
+import { PromptInjection } from "./prompt-injection";
 import { Quantize } from "./quantize";
 import { ReluBend } from "./relu-bend";
+import { Retrieval } from "./retrieval";
 import { RnnMemory } from "./rnn-memory";
+import { RuleOrModel } from "./rule-or-model";
 import { SamplingFilters } from "./sampling-filters";
 import { SoftmaxTemperature } from "./softmax-temperature";
-import { RuleOrModel } from "./rule-or-model";
 import { StepSize } from "./step-size";
+import { SystemBuilder } from "./system-builder";
 import { TrainingLoop } from "./training-loop";
 
 // Widgets that topics can use with <Interactive name="..." />.
@@ -51,4 +60,13 @@ export const widgets: Record<string, { title: string; component: ComponentType }
   "gpu-memory": { title: "Will it fit in memory?", component: GpuMemory },
   "quantize": { title: "Fewer bits per weight", component: Quantize },
   "prefill-decode": { title: "Prefill, then decode", component: PrefillDecode },
+  "four-inputs": { title: "Change one input at a time", component: FourInputs },
+  "ladder": { title: "Pick the cheapest fix", component: Ladder },
+  "retrieval": { title: "Retrieve, then prompt", component: Retrieval },
+  "lora-params": { title: "How few numbers LoRA trains", component: LoraParams },
+  "agent-trace": { title: "Step through an agent run", component: AgentTrace },
+  "prompt-injection": { title: "Stop an injected instruction", component: PromptInjection },
+  "eval-scorecard": { title: "Score two versions", component: EvalScorecard },
+  "eval-noise": { title: "How noisy is a small eval?", component: EvalNoise },
+  "system-builder": { title: "Assemble the system", component: SystemBuilder },
 };

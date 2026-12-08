@@ -5,7 +5,7 @@ import path from "node:path";
 // Reads a code lab from content/<module>/labs/<name>/. See content/README.md.
 
 export type LabCheck = {
-  kind: "no-placeholders" | "assigns" | "steps" | "returns";
+  kind: "no-placeholders" | "assigns" | "steps" | "returns" | "function-uses";
   name?: string;
   uses?: string[];
   label: string; // shown when the check passes

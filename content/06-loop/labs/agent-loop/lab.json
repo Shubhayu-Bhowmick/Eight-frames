@@ -1,0 +1,18 @@
+{
+  "title": "The agent loop",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause. Finish run_agent: loop for at most MAX_STEPS, block any tool that is not in ALLOWED_TOOLS, and run the allowed ones. Two scripted models test it: one tries to send an email, and one never stops.",
+  "hints": [
+    "The loop: range(1, MAX_STEPS + 1) counts 1, 2, ... up to MAX_STEPS. When it runs out, the code after the loop reports the stop.",
+    "The permission check is a membership test: name not in ALLOWED_TOOLS.",
+    "TOOLS[name] is the function itself. Calling it with **args passes the dict as keyword arguments: TOOLS[name](**args)."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "function-uses", "name": "run_agent", "uses": ["MAX_STEPS"], "label": "The loop is limited by MAX_STEPS", "message": "run_agent should loop at most MAX_STEPS times." },
+    { "kind": "function-uses", "name": "run_agent", "uses": ["ALLOWED_TOOLS"], "label": "run_agent checks ALLOWED_TOOLS", "message": "run_agent should check every tool name against ALLOWED_TOOLS before running it." },
+    { "kind": "function-uses", "name": "run_agent", "uses": ["TOOLS", "args"], "label": "Allowed tools run with their arguments", "message": "run_agent should look the tool up in TOOLS and call it with **args." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

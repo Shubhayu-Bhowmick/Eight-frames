@@ -43,6 +43,12 @@ def check_code(code, checks):
         kind = c.get("kind")
         if kind == "no-placeholders":
             ok, line = not placeholders, (placeholders[0] if placeholders else None)
+        elif kind == "function-uses":
+            funcs = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == c["name"]]
+            body_names = set().union(*(_names_in(f) for f in funcs)) if funcs else set()
+            # Placeholders don't count: a function still made of ... is not done.
+            ok = bool(funcs) and set(c.get("uses", [])) <= body_names
+            line = funcs[0].lineno if funcs else None
         elif kind in ("assigns", "steps", "returns"):
             finder = {"assigns": assigned, "steps": stepped, "returns": returns_of}[kind]
             nodes = list(finder(c["name"]))

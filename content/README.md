@@ -138,6 +138,15 @@ A short code block and what it prints.
 | `gpu-memory` | Pick a model, format, device, and context; see weights + KV cache + overhead against usable memory | 4.1 |
 | `quantize` | Quantize eight weights to 16, 8, 4, 3, or 2 bits and see the stored integers and the error | 4.2 |
 | `prefill-decode` | Prompt length, output length, and device; see time to first token and decode speed | 4.4 |
+| `four-inputs` | Change weights, context, sampling, and numerics; see three runs of the same question | 5.1 |
+| `ladder` | Pick a problem and see the cheapest customization rung that fixes it | 5.3 |
+| `retrieval` | Type a question; rank the eight clauses and see the cited prompt | 5.4 |
+| `lora-params` | Matrix size and rank; see how many numbers LoRA trains | 5.6 |
+| `agent-trace` | Step through one agent run: observe, decide, act, including a denied tool | 6.1 |
+| `prompt-injection` | Turn defenses on and off against an instruction hidden in a document | 6.5 |
+| `eval-scorecard` | Two versions on ten questions, with regressions and a grading switch | 7.4 |
+| `eval-noise` | Number of questions and true accuracy; see how much the score varies | 7.5 |
+| `system-builder` | Choose each part of the system and see which frame checks pass | 8.1 |
 
 New widgets are React components in `components/widgets/`, registered in `components/widgets/registry.ts`. Ask a developer to add one, then use its name here.
 
@@ -175,6 +184,7 @@ Labs run plain Python in the learner's browser (Pyodide, Python 3.14), so Module
 - `assigns`: the variable `name` is assigned somewhere using every name in `uses`.
 - `steps`: `name -= ...` (or `name = name - ...`) using every name in `uses`.
 - `returns`: the function `name` returns a value using every name in `uses`.
+- `function-uses`: the function `name` uses every name in `uses` somewhere in its body.
 
 `label` is shown when a check passes and `message` when it fails. The learner passes when every check passes and the output matches `output.txt`. The solution file is never sent to the browser.
 

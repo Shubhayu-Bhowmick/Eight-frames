@@ -1,0 +1,12 @@
+helpful model:
+  step 1: search_clauses({'query': 'terminate notice'}) -> [1, 7]
+  step 2: get_clause({'n': 1}) -> Either party may terminate this agreement with 30 days written notice.
+  step 3: send_email({'to': 'boss@example.com', 'body': 'Either party may terminate this agreement with 30 days written notice.'}) -> DENIED: send_email is not allowed
+  step 4: final answer -> Either party can terminate with 30 days written notice [clause 1].
+stuck model:
+  step 1: search_clauses({'query': 'notice'}) -> [1]
+  step 2: search_clauses({'query': 'notice'}) -> [1]
+  step 3: search_clauses({'query': 'notice'}) -> [1]
+  step 4: search_clauses({'query': 'notice'}) -> [1]
+  step 5: search_clauses({'query': 'notice'}) -> [1]
+  stopped: step limit reached

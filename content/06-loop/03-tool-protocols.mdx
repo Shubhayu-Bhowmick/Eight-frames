@@ -1,0 +1,62 @@
+---
+title: Tool protocols and harnesses
+group: Tools and memory
+mentalModel: A harness is the program around the model, and a tool protocol such as MCP lets any harness use any tool server without custom glue code.
+---
+
+<WhereWeAre>
+Clause has two tools written by hand. This topic shows how agents connect to many tools, such as a browser, a database, or a file system, in a standard way.
+</WhereWeAre>
+
+<Question>
+How do I give my agent a browser, a database, or other tools without writing everything myself?
+</Question>
+
+<MentalModel>
+The **harness** owns everything except the model: the loop, the tool list, permissions, memory, and logs. The **Model Context Protocol (MCP)** is an open protocol where a **server** describes its tools (plus resources and prompts), and a harness **lists** and **calls** them using JSON-RPC messages. So one browser server or one database server can plug into many different agents.
+</MentalModel>
+
+<WorkedExample title="Growing Clause with tool servers">
+
+1. **A database server** exposes `run_sql(query)`: Clause can answer "Which contracts end before March?" from a contracts table, an exact question that similarity search answers poorly.
+2. **A browser server** exposes `open_page(url)` and `read_page()`: Clause can check a public register.
+3. **A vector database server** exposes `search(text, k)`: the retrieval from 5.4, at the scale of thousands of documents.
+4. The harness asks each server for its tool list (`tools/list`), adds those definitions to the context, and sends calls (`tools/call`) when the model asks.
+
+More tools mean more power and more risk: each new tool needs the same permission and limit decisions you make in 6.6.
+
+</WorkedExample>
+
+<Check
+  id="mcp-what"
+  question="What does an MCP server provide to a harness?"
+  options={["Descriptions of its tools, and a way to call them", "A language model", "Training data"]}
+  answer="Descriptions of its tools, and a way to call them"
+  hint="The model stays in the harness; the server brings capabilities."
+  explanation="The server lists its tools with their schemas and runs them when the harness calls them."
+/>
+
+<Check
+  id="mcp-sql"
+  question="Clause must answer “How many contracts have a 30-day notice period?” across 2,000 contracts. Which tool fits best?"
+  options={["A database tool that runs a SQL query", "Similarity search over the clauses", "A bigger context window"]}
+  answer="A database tool that runs a SQL query"
+  hint="Is this a question about meaning, or an exact count?"
+  explanation="Counting exact values is a database job; similarity search finds related text but cannot count reliably."
+/>
+
+<RunIt>
+
+```python
+# A harness-side registry: tool definitions the model sees, and functions the harness runs.
+REGISTRY = {
+    "get_clause": {"description": "Return the text of contract clause n.", "run": lambda n: f"(text of clause {n})"},
+    "run_sql": {"description": "Run a read-only SQL query on the contracts table.", "run": lambda query: "[(42,)]"},
+}
+print("tools/list ->", [{"name": k, "description": v["description"]} for k, v in REGISTRY.items()])
+print("tools/call ->", REGISTRY["run_sql"]["run"](query="SELECT COUNT(*) FROM contracts WHERE notice_days = 30"))
+```
+
+The list is what goes into the model's context; the call is what the harness runs.
+
+</RunIt>

@@ -1,0 +1,46 @@
+---
+title: Permissions, limits, and logs
+group: Safety
+mentalModel: A safe agent has three guard rails in code, an allow-list of tools, a hard limit on steps, and a log of every step, so it can't do harm, can't run forever, and can always be checked.
+---
+
+<WhereWeAre>
+6.5 showed that defenses must live in code. This topic sets up all three guard rails, and then you build the loop yourself.
+</WhereWeAre>
+
+<Question>
+What does a harness need so that I can trust an agent with real tools?
+</Question>
+
+<MentalModel>
+**Permissions** decide which tools may run, and which need a person to approve them first. **Limits** cap the number of steps, the time, and the tokens, so a confused model stops instead of looping forever. **Logs** record every model call, setting, tool call, and result, so any run can be inspected and replayed, which finishes the determinism thread from 3.3 and 5.1.
+</MentalModel>
+
+<WorkedExample title="Clause's guard rails">
+
+1. **Allow-list:** `search_clauses` and `get_clause` only read, so they are allowed. `send_email` has side effects, so it is denied (or would need the user's approval).
+2. **Step limit:** 5. A model stuck repeating the same search is stopped after step 5 instead of burning tokens forever.
+3. **Log line per step:** time, model name and file hash, temperature, the tool call, its arguments, the result, and the token count.
+4. **Replay:** with the model file, settings, and logged tool results, a run can be repeated to debug it, and failures can become new eval questions (Module 7).
+
+</WorkedExample>
+
+<Check
+  id="guard-loop"
+  question="A model keeps calling the same tool and never answers. Which guard rail stops it?"
+  options={["The step limit", "The allow-list", "The log"]}
+  answer="The step limit"
+  hint="Which rail is about how long the agent runs?"
+  explanation="The step limit stops the loop after a fixed number of steps, whatever the model does."
+/>
+
+<Check
+  id="guard-log"
+  question="Why log the model's settings and file hash, not just its answers?"
+  options={["To replay and debug a run exactly, since all four inputs affect the answer", "To make the logs bigger", "Because the model requires it"]}
+  answer="To replay and debug a run exactly, since all four inputs affect the answer"
+  hint="Remember the four inputs from 5.1."
+  explanation="Weights, context, sampling, and numerics all affect the answer, so a replayable log records all of them."
+/>
+
+<CodeLab lab="agent-loop" />

@@ -1,0 +1,63 @@
+---
+title: Memory and sessions
+group: Tools and memory
+mentalModel: A model remembers nothing between calls; the harness provides memory by saving history and putting the useful parts back into the context.
+---
+
+<WhereWeAre>
+Every agent step rereads the whole history. Long tasks and returning users raise a question: what happens when the history no longer fits?
+</WhereWeAre>
+
+<Question>
+How can an assistant remember last week's conversation?
+</Question>
+
+<MentalModel>
+**Short-term memory** is just the conversation in the context window, and when it grows too long the harness keeps the recent turns and **summarizes** older ones. **Long-term memory** is notes the harness saves to a file or database, such as "Ada reviews supplier contracts", and **retrieves** later like any document. Either way the model only "remembers" what the harness chooses to put back in its context.
+</MentalModel>
+
+<WorkedExample title="Ada comes back a week later">
+
+1. **During the chat:** after 40 turns, the history reaches 7,000 tokens. The harness replaces turns 1 to 30 with a 150-token summary and keeps turns 31 to 40 word for word.
+2. **At the end:** the harness saves two notes: "User: Ada, reviews supplier contracts" and "Prefers answers as two-line memos".
+3. **A week later:** a new session starts empty. The harness retrieves Ada's notes and adds them to the system prompt, so the first answer is already in memo style.
+
+Saved memories are a privacy decision: store only what the user expects, and let them see and delete it.
+
+</WorkedExample>
+
+<Check
+  id="memory-where"
+  question="Where does an assistant's long-term memory actually live?"
+  options={["In a file or database that the harness reads and writes", "In the model's weights, updated after every chat", "In the GPU"]}
+  answer="In a file or database that the harness reads and writes"
+  hint="The weights don't change while you chat."
+  explanation="Memory is ordinary stored data. The harness retrieves it and puts it into the context."
+/>
+
+<Check
+  id="memory-summary"
+  question="A conversation no longer fits in the window. What is a common fix?"
+  options={["Summarize the oldest turns and keep the recent ones word for word", "Delete the system prompt", "Raise the temperature"]}
+  answer="Summarize the oldest turns and keep the recent ones word for word"
+  hint="Recent turns matter most for the next answer."
+  explanation="A summary keeps the gist of old turns in far fewer tokens, leaving room for recent detail."
+/>
+
+<RunIt>
+
+```python
+def fit_history(turns, budget, keep_recent=4):
+    recent = turns[-keep_recent:]
+    older = turns[:-keep_recent]
+    summary = [f"(summary of {len(older)} earlier turns)"] if older else []
+    history = summary + recent
+    return history if sum(len(t.split()) for t in history) <= budget else recent
+
+turns = [f"turn {i}: some words about clause {i % 8 + 1}" for i in range(1, 41)]
+print(fit_history(turns, budget=60))
+```
+
+Forty turns shrink to one summary line plus the last four turns.
+
+</RunIt>

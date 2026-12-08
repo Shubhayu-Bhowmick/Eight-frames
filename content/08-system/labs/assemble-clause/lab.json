@@ -1,0 +1,17 @@
+{
+  "title": "Assemble Clause",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "The final project step. Finish the three missing checks so problems() tests a configuration against every frame: it must fit (Module 4), be predictable (Module 3), use only safe tools (Module 6), and beat the eval baseline (Module 7). The draft should fail four ways, and the final configuration should pass and print a Modelfile you can use with Ollama.",
+  "hints": [
+    "memory_needed: add the three parts: m[\"weights_gb\"] + kv_gb + OVERHEAD_GB.",
+    "risky: turn the allowed tools into a set and subtract the safe ones: set(cfg[\"allowed_tools\"]) - SAFE_TOOLS.",
+    "The eval check: if cfg[\"eval_accuracy\"] < BASELINE_ACCURACY:"
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "returns", "name": "memory_needed", "uses": ["kv_gb", "OVERHEAD_GB"], "label": "memory_needed adds weights, KV cache, and overhead", "message": "memory_needed should return the weights plus kv_gb plus OVERHEAD_GB." },
+    { "kind": "assigns", "name": "risky", "uses": ["cfg", "SAFE_TOOLS"], "label": "risky finds tools that are not safe", "message": "risky should be the allowed tools in cfg minus SAFE_TOOLS." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

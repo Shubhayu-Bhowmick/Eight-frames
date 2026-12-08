@@ -1,0 +1,17 @@
+{
+  "title": "An eval harness",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause. Write is_correct, which grades one answer, and find the regressions: questions version A got right but version B gets wrong. Then look closely at the regression it finds.",
+  "hints": [
+    "is_correct: compare lowercase versions, so \"England\" matches \"england\": expected.lower() in answer.lower().",
+    "regressions: loop over the question indexes and keep i + 1 when a_ok[i] is True and b_ok[i] is False: [i + 1 for i in range(len(QUESTIONS)) if a_ok[i] and not b_ok[i]].",
+    "Read B's answer to the regression. Is it really wrong, or is the grading too strict? Topic 7.3 is about exactly this."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "returns", "name": "is_correct", "uses": ["expected", "answer"], "label": "is_correct compares expected with answer", "message": "is_correct should return whether expected appears inside answer." },
+    { "kind": "assigns", "name": "regressions", "uses": ["a_ok", "b_ok"], "label": "regressions compares A with B", "message": "regressions should keep the questions where a_ok is True and b_ok is False." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}
