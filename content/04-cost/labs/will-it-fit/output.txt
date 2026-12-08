@@ -1,0 +1,13 @@
+  3B FP16       7.9 GB  fits     ~ 23.8 tok/s
+  3B Q8_0       4.9 GB  fits     ~ 44.9 tok/s
+  3B Q4_K_M     3.4 GB  fits     ~ 77.8 tok/s
+  8B FP16      17.6 GB  too big  ~  9.5 tok/s
+  8B Q8_0      10.1 GB  fits     ~ 17.9 tok/s
+  8B Q4_K_M     6.5 GB  fits     ~ 31.1 tok/s
+ 14B FP16      31.5 GB  too big  ~  5.2 tok/s
+ 14B Q8_0      17.7 GB  too big  ~  9.8 tok/s
+ 14B Q4_K_M    11.1 GB  too big  ~ 17.0 tok/s
+ 32B FP16      67.6 GB  too big  ~  2.4 tok/s
+ 32B Q8_0      37.2 GB  too big  ~  4.4 tok/s
+ 32B Q4_K_M    22.6 GB  too big  ~  7.7 tok/s
+pick: 8B Q4_K_M

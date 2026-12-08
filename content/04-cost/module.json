@@ -2,12 +2,12 @@
   "title": "Cost",
   "question": "What does it take to run a model on your own machine?",
   "frame": "A model is a pile of numbers: memory capacity decides what fits, and memory bandwidth decides how fast it runs.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "Memory",
     "Speed",
     "Your hardware"
   ],
-  "project": "Will it fit? Choose the model and quantization that run on a 16 GB laptop, and predict the speed.",
+  "project": "Will it fit: choose the model and quantization that run on a 16 GB laptop, and predict the speed.",
   "bridge": "The model now runs on your machine, but its answers depend on more than its weights. Module 5 is about everything that decides an answer, and which part to change."
 }

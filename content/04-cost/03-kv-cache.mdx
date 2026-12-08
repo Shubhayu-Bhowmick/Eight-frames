@@ -1,0 +1,64 @@
+---
+title: The KV cache
+group: Memory
+mentalModel: The KV cache saves every token's keys and values so they are never recomputed, which makes generation fast but costs memory for every token of context.
+---
+
+<WhereWeAre>
+The weights are only part of the memory bill. The generation loop from 3.2 creates a second, growing cost.
+</WhereWeAre>
+
+<Question>
+Why does a long conversation need more memory than a short one?
+</Question>
+
+<MentalModel>
+Attention (2.10) needs a **key** and a **value** for every earlier token, at every layer. Without a cache, each new token would recompute them for the whole context; the **KV cache** stores them once and reuses them. Its size grows with every token, so a long context can need as much memory as the weights.
+</MentalModel>
+
+<WorkedExample title="Llama 3.1 8B's cache">
+
+Per token, the model stores a key and a value (2) at each of 32 layers, for 8 key-value heads of 128 numbers each, in FP16 (2 bytes):
+
+1. `2 × 32 × 8 × 128 × 2 = 131,072 bytes`, which is **128 KiB per token**.
+2. An 8,192-token context: `131,072 × 8,192 ≈ 1.07 GB`.
+3. The full 131,072-token context: about **17.2 GB**, more than the 16 GB of FP16 weights.
+
+The model shares each key-value head between 4 query heads (**grouped-query attention**); with one per query head, the cache would be 4 times bigger. Runtimes can also quantize the cache, or let you set a shorter context, to save memory.
+
+</WorkedExample>
+
+<Check
+  id="kv-16k"
+  question="At 128 KiB per token, about how many GB does a 16,384-token context need?"
+  options={["About 2.1 GB", "About 1.1 GB", "About 17 GB"]}
+  answer="About 2.1 GB"
+  hint="Twice the tokens of the 8,192 example."
+  explanation="The cache grows linearly: twice the tokens, twice the memory, so about 2 × 1.07 = 2.15 GB."
+/>
+
+<Check
+  id="kv-why"
+  question="What does the KV cache save?"
+  options={[
+    "Recomputing every earlier token's keys and values for each new token",
+    "Downloading the model again",
+    "Training the model"
+  ]}
+  answer="Recomputing every earlier token's keys and values for each new token"
+  hint="What would each step of the loop otherwise have to redo?"
+  explanation="Keys and values of earlier tokens never change, so they are computed once, stored, and reused."
+/>
+
+<RunIt>
+
+```python
+layers, kv_heads, head_dim, bytes_each = 32, 8, 128, 2
+per_token = 2 * layers * kv_heads * head_dim * bytes_each   # keys and values
+for tokens in [2048, 8192, 131072]:
+    print(tokens, "tokens:", round(per_token * tokens / 1e9, 2), "GB")
+```
+
+This prints about 0.27, 1.07, and 17.18 GB.
+
+</RunIt>

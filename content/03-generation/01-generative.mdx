@@ -1,0 +1,60 @@
+---
+title: What "generative" means
+group: Generating text
+mentalModel: A language model is a classifier whose classes are tokens; run it in a loop, feeding each answer back in, and it writes.
+---
+
+<WhereWeAre>
+Module 2 ended with a transformer that turns a sentence into a score for every token in its vocabulary. Module 3 turns those scores into new text.
+</WhereWeAre>
+
+<Question>
+The networks so far label things. How does a network create something new?
+</Question>
+
+<MentalModel>
+A **classifier** picks one answer from a fixed set, such as "payment clause" or "not a payment clause". A **generative model** gives a probability for every possible next piece, picks one, adds it to its input, and asks again. For an LLM the pieces are **tokens**, so its "classes" are its whole vocabulary: Llama 3 has about **128,000** of them.
+</MentalModel>
+
+<WorkedExample title="Same network, two jobs">
+
+Input: "Payment is due within"
+
+1. **As a classifier:** a network outputs "payment clause: 0.93, other: 0.07". It is done after one answer.
+2. **As a generator:** the transformer outputs a score for every token. The top few after softmax might be "30": 0.45, "45": 0.30, "60": 0.17.
+3. It picks "30", appends it, and runs again on "Payment is due within 30", which now makes "days" the likely next token.
+
+Nothing new was added to the network. Generation is just classification of the **next token**, repeated.
+
+</WorkedExample>
+
+<Check
+  id="generative-classes"
+  question="When an LLM predicts the next token, how many possible answers is it choosing between?"
+  options={["Two: yes or no", "One for every token in its vocabulary", "One for every sentence it has seen"]}
+  answer="One for every token in its vocabulary"
+  hint="Think of the output layer from 2.11."
+  explanation="The output layer gives a score to every token in the vocabulary, around 128,000 for Llama 3, and generation picks one of them."
+/>
+
+<Check
+  id="generative-loop"
+  question="After the model picks the next token, what happens to it?"
+  options={["It is appended to the input, and the model runs again", "It is thrown away", "It is used to update the weights"]}
+  answer="It is appended to the input, and the model runs again"
+  hint="Generation does not change the weights. Where does the new token go?"
+  explanation="Each new token becomes part of the input for the next step. The weights stay the same while generating."
+/>
+
+<RunIt>
+
+```python
+vocab = ["30", "45", "60", "the", "banana"]
+scores = [2.0, 1.6, 1.0, 0.2, -2.0]   # one score per token, from the network
+best = vocab[scores.index(max(scores))]
+print("Payment is due within", best)
+```
+
+This prints `Payment is due within 30`: a one-step "classification" of the next token.
+
+</RunIt>

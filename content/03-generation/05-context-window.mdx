@@ -1,0 +1,61 @@
+---
+title: The context window
+group: Generating text
+mentalModel: The context window is the model's only working memory; anything outside it, the model cannot see at all.
+---
+
+<WhereWeAre>
+The loop in 3.2 feeds everything so far back into the model. This topic covers the limit on how much "everything so far" can be.
+</WhereWeAre>
+
+<Question>
+Why does a chatbot forget what you said earlier in a long chat?
+</Question>
+
+<MentalModel>
+A model can only read a fixed number of tokens at once, its **context window**: Llama 3.1 models accept up to about **128,000** tokens. The model keeps no memory between calls, so a chat app sends the whole conversation again every time, and when it gets too long, the oldest part is cut off or summarized. Attention compares every token with every other token, so the work grows with the **square** of the length.
+</MentalModel>
+
+<WorkedExample title="Ada and the shrinking window">
+
+A chat of 53 tokens starts with "Hi, I am Ada" and ends with "What is my name?". (Here each word counts as one token; real tokenizers make about 4 tokens for every 3 English words.)
+
+1. With a 53-token window, the model sees "Ada" and can answer.
+2. With a 35-token window, everything before "Summarise clause 3" is gone, including both mentions of Ada. The model is not hiding the name; for it, the name never existed.
+3. **Cost:** 4,000 tokens means 16 million attention pairs, and 8,000 tokens means 64 million. Doubling the context makes this work four times bigger.
+
+Module 4 shows the memory side of this (the KV cache), and Module 5 shows how to choose what goes into the window.
+
+</WorkedExample>
+
+<Interactive name="context-window" />
+
+<Check
+  id="context-pairs"
+  question="How many attention pairs does a 1,000-token context have?"
+  answer={["1000000", "1,000,000", "1 million"]}
+  hint="Every token compared with every token: n × n."
+  explanation="1,000 × 1,000 = 1,000,000 pairs."
+/>
+
+<Check
+  id="context-memory"
+  question="A chat app sends only your latest message to the model, not the earlier ones. What happens?"
+  options={["The model has no idea what was said before", "The model remembers anyway, because it learned it", "The model asks the app for the history"]}
+  answer="The model has no idea what was said before"
+  hint="Where is the model's only working memory?"
+  explanation="The weights do not change during a chat. Anything not in the context window does not exist for the model."
+/>
+
+<RunIt>
+
+```python
+chat = "User: Hi, I am Ada. Assistant: Hello Ada! User: What is my name?".split()
+for window in [len(chat), 5]:
+    visible = chat[-window:]
+    print(window, "tokens:", " ".join(visible), "| sees Ada:", any("Ada" in t for t in visible))
+```
+
+With the full window the model sees "Ada"; with only the last 5 tokens it does not.
+
+</RunIt>

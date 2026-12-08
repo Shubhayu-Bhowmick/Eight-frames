@@ -2,7 +2,7 @@
   "title": "Generation",
   "question": "How does a model create new text?",
   "frame": "An LLM generates by predicting the next token, sampling it, and repeating, and its context window is its only working memory.",
-  "status": "soon",
+  "status": "open",
   "groups": [
     "Generating text",
     "How LLMs are made",

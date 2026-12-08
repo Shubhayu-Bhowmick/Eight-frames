@@ -1,0 +1,74 @@
+---
+title: Next-token prediction in a loop
+group: Generating text
+mentalModel: "Generation is a loop: read everything so far, get next-token probabilities, pick one, append it, and repeat until an end token."
+---
+
+<WhereWeAre>
+In 3.1, one step picked one token. This topic runs the step in a loop and shows the first thing that goes wrong.
+</WhereWeAre>
+
+<Question>
+If the model always picks the most likely token, what happens?
+</Question>
+
+<MentalModel>
+Each step is one full **forward pass** through the network, so a 100-token answer means 100 passes. Always taking the top token is called **greedy decoding**, and it often gets stuck repeating itself. That is why real systems **sample**: they pick tokens at random, in proportion to their probabilities.
+</MentalModel>
+
+<WorkedExample title="A model trained on the eight Clause clauses">
+
+This tiny model only looks at the last word. It counted which word follows which in the eight contract clauses:
+
+1. After the start `<s>`, "the" is most likely (2 of 8 clauses start with it): **the**.
+2. After "the": supplier 2, customer 2, invoice 1, and others. Taking the first top choice: **supplier**.
+3. After "supplier": shall or breaches (1 each): **shall**. After "shall": **indemnify**. After "indemnify": **the**.
+4. Now we are back at "the", so greedy picks "supplier" again, forever: "the supplier shall indemnify the supplier shall indemnify …"
+
+Sampling breaks the loop: from "the" it could pick "customer" or "laws" instead. Try both buttons below.
+
+</WorkedExample>
+
+<Interactive name="next-token" />
+
+<Check
+  id="loop-passes"
+  question="A model writes a 250-token answer. How many forward passes does it run, at least?"
+  answer={["250"]}
+  hint="Each pass produces one token."
+  explanation="One token per pass, so 250 passes. Module 4 shows why each pass is expensive and how a cache avoids redoing work."
+/>
+
+<Check
+  id="loop-greedy"
+  question="Why does greedy decoding of the clause model repeat itself?"
+  options={[
+    "It always makes the same choice after the same word, so once it returns to a word, it repeats the same path",
+    "It runs out of vocabulary",
+    "The temperature is too high"
+  ]}
+  answer="It always makes the same choice after the same word, so once it returns to a word, it repeats the same path"
+  hint="What does greedy pick after “the”, every time?"
+  explanation="Greedy is fully predictable: “the” always leads to “supplier”, which leads back to “the”."
+/>
+
+<RunIt>
+
+```python
+counts = {
+    "<s>": {"the": 2, "payment": 1},
+    "the": {"supplier": 2, "customer": 2, "invoice": 1},
+    "supplier": {"shall": 1, "breaches": 1},
+    "shall": {"indemnify": 1, "keep": 1},
+    "indemnify": {"the": 1},
+}
+word, out = "<s>", []
+for _ in range(10):
+    word = max(counts[word], key=counts[word].get)   # greedy: take the top count
+    out.append(word)
+print(" ".join(out))
+```
+
+This prints `the supplier shall indemnify the supplier shall indemnify the supplier`.
+
+</RunIt>

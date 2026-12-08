@@ -1,0 +1,17 @@
+{
+  "title": "A tiny language model",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause. The code already counts which word follows which in the eight clauses. Fill in probabilities and apply_temperature, then run it: the model generates new clauses, cautious at low temperature and wild at high temperature.",
+  "hints": [
+    "probabilities: divide each count by the total. A dict comprehension does it: {word: c / total for word, c in counts[prev].items()}.",
+    "apply_temperature: raise each probability to the power 1 / t: {w: p ** (1 / t) for w, p in probs.items()}. The next two lines already rescale them to add up to 1.",
+    "Why a power? Dividing the scores by t before softmax, as in 3.3, is the same as raising the probabilities to the power 1 / t."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "returns", "name": "probabilities", "uses": ["counts", "total"], "label": "probabilities divides counts by the total", "message": "probabilities should return each word's count in counts[prev] divided by total." },
+    { "kind": "assigns", "name": "scaled", "uses": ["p", "t"], "label": "scaled uses each probability and t", "message": "scaled should raise each probability p to the power 1 / t." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

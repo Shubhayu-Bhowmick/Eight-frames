@@ -1,0 +1,60 @@
+---
+title: Memory math
+group: Memory
+mentalModel: A model is a pile of numbers, so its size is simply the number of parameters times the bytes per parameter.
+---
+
+<WhereWeAre>
+Module 3 showed what a model does at every step. Module 4 asks what that costs, starting with the first question anyone hosting a model asks: will it fit?
+</WhereWeAre>
+
+<Question>
+How much memory does a model need?
+</Question>
+
+<MentalModel>
+Every parameter is one number, and the format decides how many bytes each number takes: **FP32** uses 4 bytes, **FP16** uses 2. So an 8-billion-parameter model in FP16 needs `8 billion × 2 bytes ≈ 16 GB` just for its weights. To run, it must sit in memory that the processor can read quickly: a graphics card's **VRAM**, or the shared **unified memory** of a laptop chip.
+</MentalModel>
+
+<WorkedExample title="From one layer to a whole model">
+
+1. **Module 2's layer:** 64 neurons × 784 inputs = 50,176 weights. At 4 bytes each, that is about **200 KB**.
+2. **Llama 3.1 8B:** 8.03 billion parameters × 2 bytes = **16.06 GB** in FP16.
+3. **Llama 3.1 70B:** 70.6 billion × 2 bytes = **141 GB**. That does not fit on any single consumer graphics card.
+
+A typical 16 GB laptop can spare roughly 11 GB for a model after the operating system and apps, so even the 8B model does not fit in FP16. Topic 4.2 shrinks it.
+
+</WorkedExample>
+
+<Interactive name="gpu-memory" />
+
+<Check
+  id="memory-fp16"
+  question="How many GB does a 3-billion-parameter model need for its weights in FP16?"
+  answer={["6", "6.0", "6 GB"]}
+  hint="FP16 uses 2 bytes per parameter."
+  explanation="3 billion × 2 bytes = 6 billion bytes = 6 GB."
+/>
+
+<Check
+  id="memory-fp32"
+  question="The same 3B model is stored in FP32 instead. What happens to its size?"
+  options={["It doubles to 12 GB", "It halves to 3 GB", "It stays at 6 GB"]}
+  answer="It doubles to 12 GB"
+  hint="FP32 uses 4 bytes per number, FP16 uses 2."
+  explanation="Twice the bytes per parameter means twice the memory: 3 billion × 4 bytes = 12 GB."
+/>
+
+<RunIt>
+
+```python
+def weights_gb(params_billions, bytes_per_param):
+    return params_billions * bytes_per_param   # billions × bytes = GB
+
+for name, params in [("3B", 3.21), ("8B", 8.03), ("70B", 70.6)]:
+    print(name, "FP32:", round(weights_gb(params, 4), 1), "GB  FP16:", round(weights_gb(params, 2), 1), "GB")
+```
+
+Each line shows one model's weight size in two formats.
+
+</RunIt>

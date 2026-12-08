@@ -1,0 +1,18 @@
+{
+  "title": "Will it fit?",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Project step for Clause. Fill in the three formulas, then run the table: it shows which model and format fit a 16 GB laptop with an 8K context, how fast each would run, and picks the one Clause should use.",
+  "hints": [
+    "weights_gb: parameters × bits ÷ 8 gives bytes. With params in billions: params_billions * 1e9 * bits / 8, then ÷ 1e9 for GB.",
+    "kv_cache_gb: kib_per_token * 1024 gives bytes per token. Multiply by tokens, then ÷ 1e9 for GB.",
+    "tokens_per_second: each new token reads the whole model once, so BANDWIDTH_GBS / model_gb."
+  ],
+  "checks": [
+    { "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ... Replace each one with real code." },
+    { "kind": "returns", "name": "weights_gb", "uses": ["params_billions", "bits"], "label": "weights_gb uses parameters and bits", "message": "weights_gb should multiply the parameters by the bits per weight and divide by 8." },
+    { "kind": "returns", "name": "kv_cache_gb", "uses": ["kib_per_token", "tokens"], "label": "kv_cache_gb uses the per-token size and tokens", "message": "kv_cache_gb should multiply the cache size per token by the number of tokens." },
+    { "kind": "returns", "name": "tokens_per_second", "uses": ["BANDWIDTH_GBS", "model_gb"], "label": "tokens_per_second divides bandwidth by size", "message": "tokens_per_second should divide the bandwidth by the model size." }
+  ],
+  "recordedWith": "Python 3.13 (standard library only)"
+}

@@ -1,0 +1,73 @@
+---
+title: Hosting a model on your laptop
+group: Your hardware
+mentalModel: Hosting a model locally means downloading a quantized file and running it with a runtime that serves it on your own machine.
+---
+
+<WhereWeAre>
+Topics 4.1 to 4.6 gave you every number you need. Now you put them together: choose the model Clause will run, then serve it on your own machine.
+</WhereWeAre>
+
+<Question>
+What exactly do I download and run to get a private model working on my laptop?
+</Question>
+
+<MentalModel>
+A **GGUF** file packs a quantized model's weights, tokenizer, and chat template into one download. A **runtime** such as **llama.cpp**, **Ollama**, or **LM Studio** loads the file and serves it as a local web API, often in the same format as OpenAI's, so code written for hosted models works with yours. On a Mac, **MLX** is another fast option, and it is also used for fine-tuning in Module 5.
+</MentalModel>
+
+<WorkedExample title="Clause's model">
+
+1. **Budget:** a 16 GB laptop can spare about 11 GB. Clause needs an 8,192-token context (about 1 GB of KV cache for an 8B model).
+2. **Choose:** an 8B instruct model at Q4_K_M: 4.9 GB of weights + 1.1 GB of cache + 0.5 GB of overhead ≈ **6.5 GB**. It fits, with room to spare.
+3. **Speed:** on an M5 (153 GB/s), up to about **31** tokens/s, faster than you can read.
+4. **Run it:** with Ollama, `ollama pull llama3.1:8b` downloads it and `ollama run llama3.1:8b` chats in the terminal. Its API listens on `http://localhost:11434`. With llama.cpp, `llama-server -m model.gguf` serves an OpenAI-compatible API.
+
+Tool names and commands change quickly, so check each tool's docs; the arithmetic does not change. The lab below makes this choice for you.
+
+</WorkedExample>
+
+<Check
+  id="host-gguf"
+  question="What does a GGUF file contain?"
+  options={[
+    "A model's weights (usually quantized), its tokenizer, and its chat template",
+    "Only the training data",
+    "A web server"
+  ]}
+  answer="A model's weights (usually quantized), its tokenizer, and its chat template"
+  hint="It is everything a runtime needs to run the model."
+  explanation="GGUF bundles the weights and everything needed to use them, so one file is enough to run the model."
+/>
+
+<Check
+  id="host-total"
+  question="A model has 4.9 GB of weights, 1.1 GB of KV cache, and 0.5 GB of overhead. Does it fit in 6 GB?"
+  options={["No, it needs 6.5 GB", "Yes, it needs 4.9 GB", "Yes, exactly 6 GB"]}
+  answer="No, it needs 6.5 GB"
+  hint="Add all three parts."
+  explanation="4.9 + 1.1 + 0.5 = 6.5 GB, which is more than 6 GB."
+/>
+
+<RunIt>
+
+```python
+# Run this on your own machine after `ollama pull llama3.1:8b`.
+import json, urllib.request
+
+body = {
+    "model": "llama3.1:8b",
+    "messages": [{"role": "user", "content": "In one sentence, what is a notice period?"}],
+    "stream": False,
+    "options": {"temperature": 0.2},
+}
+req = urllib.request.Request("http://localhost:11434/api/chat", data=json.dumps(body).encode(),
+                             headers={"Content-Type": "application/json"})
+print(json.load(urllib.request.urlopen(req))["message"]["content"])
+```
+
+This sends one chat message to your local model and prints its reply. Nothing leaves your computer.
+
+</RunIt>
+
+<CodeLab lab="will-it-fit" />

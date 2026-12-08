@@ -1,0 +1,66 @@
+---
+title: Pretraining and post-training
+group: How LLMs are made
+mentalModel: Pretraining teaches a model to continue any text; post-training teaches it to follow instructions and behave like an assistant.
+---
+
+<WhereWeAre>
+The generation loop works with any next-token model. This topic explains where a large model's next-token probabilities come from, and why a raw model is not yet an assistant.
+</WhereWeAre>
+
+<Question>
+How does a model learn to predict text, and how does it become a helpful assistant?
+</Question>
+
+<MentalModel>
+**Pretraining** is self-supervised learning (from 1.9): hide the next token, predict it, measure the loss, and adjust, over trillions of tokens. The result, a **base model**, is a brilliant autocomplete that continues text but does not follow instructions. **Post-training** then fine-tunes it on example conversations and on human preferences, producing an **instruct** (or chat) model that answers questions in a set **chat template**.
+</MentalModel>
+
+<WorkedExample title="Base model versus instruct model">
+
+Prompt: "What is the notice period in this clause?"
+
+1. A **base model** might continue with more questions, like a list from a quiz, because that is what text after a question often looks like.
+2. An **instruct model** answers: "The notice period is 30 days."
+3. **Scale:** Meta reports pretraining Llama 3 on over 15 trillion tokens. Post-training uses far less data: examples of good answers (**supervised fine-tuning**), then comparisons of better and worse answers (**preference tuning**, such as RLHF or DPO).
+4. **Chat template:** an instruct model expects roles marked with special tokens. Feed it plain text, or the wrong template, and it behaves worse.
+
+For Clause you will download an **instruct** model, and in Module 5 you will fine-tune it further in the same way post-training works.
+
+</WorkedExample>
+
+<Check
+  id="pretrain-labels"
+  question="Where do the correct answers come from during pretraining?"
+  options={["The next token in the text itself", "Humans label every sentence", "A smaller model writes them"]}
+  answer="The next token in the text itself"
+  hint="Pretraining is self-supervised, as in 1.9."
+  explanation="The text supplies its own labels: every token is the correct answer for the tokens before it."
+/>
+
+<Check
+  id="pretrain-which"
+  question="You want a model to answer questions about contracts. Which should you download?"
+  options={["An instruct model", "A base model", "Either: they behave the same"]}
+  answer="An instruct model"
+  hint="Which one was post-trained to follow instructions?"
+  explanation="Instruct models are post-trained to answer in a chat format. Base models only continue text."
+/>
+
+<RunIt>
+
+```python
+# The Llama 3 chat template: special tokens mark who is speaking.
+def chat_template(system, user):
+    return (
+        "<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n"
+        f"{system}<|eot_id|><|start_header_id|>user<|end_header_id|>\n\n"
+        f"{user}<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n"
+    )
+
+print(chat_template("You review contracts.", "What is the notice period?"))
+```
+
+This is the exact text the model reads. It generates the assistant's reply after the last header, then emits `<|eot_id|>` when it is done. Local runtimes apply the template for you.
+
+</RunIt>

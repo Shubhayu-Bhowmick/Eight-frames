@@ -1,0 +1,61 @@
+---
+title: Batching and other speed tricks
+group: Speed
+mentalModel: Most speed tricks get more tokens out of each trip through the weights, because reading the weights is the slow part.
+---
+
+<WhereWeAre>
+In 4.4, decode was slow because every token reads every weight. This topic shows the main ways around that, and which ones matter on your own machine.
+</WhereWeAre>
+
+<Question>
+How do servers answer thousands of users with the same slow decode step?
+</Question>
+
+<MentalModel>
+**Batching** decodes one token for many users in the same pass, so one read of the weights produces many tokens. **Speculative decoding** lets a small, fast model guess several tokens, and the big model checks all of them in one pass, like a short prefill. Other tricks reduce memory traffic for attention, such as **FlashAttention** and **paged** KV caches.
+</MentalModel>
+
+<WorkedExample title="Three ways to use one pass better">
+
+1. **Batching:** 8 users each need a token. Unbatched, that is 8 passes, reading 4.9 GB 8 times. Batched, it is 1 pass, so total throughput rises nearly 8 times while each user's speed barely changes. This is how hosted APIs stay affordable.
+2. **Speculative decoding:** a 1B draft model guesses 4 tokens. The 8B model checks all 4 in one pass and accepts the first 3. That gives 3 tokens, plus 1 corrected token, for one big pass instead of 4.
+3. **On your laptop**, there is usually one user, so batching helps little. **Quantization** (4.2) and a **shorter context** (4.3) matter most, and some runtimes offer speculative decoding.
+
+Each trick is a design choice with trade-offs; for example, batching raises throughput but can add waiting time for each request.
+
+</WorkedExample>
+
+<Check
+  id="batch-reads"
+  question="Ten users each need one token. With batching, how many times are the weights read?"
+  answer={["1", "one", "once"]}
+  hint="In a batch, all users share the same pass."
+  explanation="One pass reads the weights once and produces a token for all ten users."
+/>
+
+<Check
+  id="spec-draft"
+  question="In speculative decoding, what does the big model do?"
+  options={[
+    "Checks several guessed tokens in one pass and keeps the ones it agrees with",
+    "Writes the draft model's weights",
+    "Generates tokens one at a time, as usual"
+  ]}
+  answer="Checks several guessed tokens in one pass and keeps the ones it agrees with"
+  hint="Checking a few tokens at once works like a short prefill."
+  explanation="The small model guesses cheaply; the big model verifies several guesses in one pass, so fewer big passes are needed."
+/>
+
+<RunIt>
+
+```python
+model_gb, bandwidth = 4.92, 448
+for batch in [1, 4, 16]:
+    passes_per_second = bandwidth / model_gb           # each pass reads the weights once
+    print(f"batch {batch:2}: about {passes_per_second * batch:6.0f} tokens/s in total")
+```
+
+This ignores the extra compute and KV cache that bigger batches need, so real gains are smaller, but the direction is right.
+
+</RunIt>

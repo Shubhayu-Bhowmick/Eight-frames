@@ -76,7 +76,14 @@ for (const folder of moduleFolders) {
     if (slugs.has(slug)) fail(file, `another topic in this module already uses the name "${slug}"`);
     slugs.add(slug);
 
-    const { data, content } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
+    let parsed;
+    try {
+      parsed = matter(fs.readFileSync(path.join(dir, f), "utf8"));
+    } catch (e) {
+      fail(file, `the frontmatter is not valid YAML (${e.reason ?? e.message}). If a value contains ": ", wrap it in double quotes.`);
+      continue;
+    }
+    const { data, content } = parsed;
     for (const key of ["title", "group", "mentalModel"]) if (!data[key]) fail(file, `header is missing "${key}"`);
     if (data.group && Array.isArray(mod.groups) && !mod.groups.includes(data.group))
       fail(file, `group "${data.group}" is not one of this module's groups: ${mod.groups.join(", ")}`);

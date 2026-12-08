@@ -1,0 +1,68 @@
+---
+title: Softmax and temperature
+group: Generating text
+mentalModel: Temperature divides the scores before softmax; low temperature makes the model more certain, and high temperature makes it more random.
+---
+
+<WhereWeAre>
+In 3.2, sampling broke the repetition. This topic shows the dial that controls how adventurous the sampling is.
+</WhereWeAre>
+
+<Question>
+How do we control how random the model's choices are?
+</Question>
+
+<MentalModel>
+The network outputs raw **scores** (called **logits**), and **softmax** (from 2.10) turns them into probabilities that add up to 1. Before softmax, every score is divided by the **temperature**. A temperature below 1 stretches the gaps between scores, so the top token wins more often, while above 1 shrinks the gaps, so unlikely tokens get picked more.
+</MentalModel>
+
+<WorkedExample title="“Payment is due within …”">
+
+Scores: "30" 2.0, "45" 1.6, "60" 1.0, "the" 0.2, "banana" −2.0.
+
+| Temperature | "30" | "45" | "banana" |
+|---|---|---|---|
+| 0.3 | 0.77 | 0.20 | 0.00 |
+| 1.0 | 0.45 | 0.30 | 0.008 |
+| 2.0 | 0.34 | 0.28 | 0.046 |
+
+At 0.3 the answer is nearly always "30". At 2.0 "banana" comes up about 1 time in 22. For extracting facts from contracts you want a low temperature; for brainstorming a higher one. Temperature 0 means "always take the top token", which is greedy decoding.
+
+</WorkedExample>
+
+<Interactive name="softmax-temperature" />
+
+<Check
+  id="temperature-divide"
+  question="A token's score is 3.0 and the temperature is 0.5. What score goes into softmax?"
+  answer={["6", "6.0"]}
+  hint="Divide the score by the temperature."
+  explanation="3.0 ÷ 0.5 = 6.0. Dividing by a number below 1 makes scores bigger and gaps wider."
+/>
+
+<Check
+  id="temperature-pick"
+  question="Clause will pull exact payment terms out of contracts. Which temperature fits best?"
+  options={["0.1", "1.0", "1.8"]}
+  answer="0.1"
+  hint="Do you want variety, or the most likely answer every time?"
+  explanation="Extraction should be predictable, so a low temperature that almost always takes the top token fits best."
+/>
+
+<RunIt>
+
+```python
+import math
+
+def softmax(scores, t=1.0):
+    exps = [math.exp(s / t) for s in scores]
+    return [round(e / sum(exps), 3) for e in exps]
+
+scores = [2.0, 1.6, 1.0, 0.2, -2.0]
+for t in [0.3, 1.0, 2.0]:
+    print(t, softmax(scores, t))
+```
+
+Each row is one temperature. Watch the first number fall and the last one rise as the temperature goes up.
+
+</RunIt>

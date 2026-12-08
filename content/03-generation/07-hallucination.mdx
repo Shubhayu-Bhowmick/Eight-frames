@@ -1,0 +1,72 @@
+---
+title: Hallucination and other generators
+group: Limits
+mentalModel: A language model produces text that is likely, not text that is checked, so fluent answers can be confidently wrong.
+---
+
+<WhereWeAre>
+You can now explain the whole generation loop. Its biggest weakness follows directly from how it works, and so does the fix.
+</WhereWeAre>
+
+<Question>
+Why does a model sometimes state things that are false, so confidently?
+</Question>
+
+<MentalModel>
+At every step the model picks a **likely** next token; nothing in the loop looks up whether the result is **true**. When it lacks the facts, it still produces fluent, plausible text, which is called a **hallucination**. The fixes come later in this course: put the real facts in the context (**retrieval**, Module 5), and measure how often answers are right (**evals**, Module 7).
+</MentalModel>
+
+<WorkedExample title="Your tiny model already hallucinates">
+
+In the 3.4 lab, the clause model generated:
+
+"payment is limited to the laws of the last 12 months"
+
+1. Every pair of neighboring words appears in the real clauses: "payment is", "is limited", "limited to", "to the", "the laws", "laws of", "of the", "the last", "last 12", "12 months".
+2. But the sentence is in no contract, and it is legal nonsense.
+3. An LLM does the same thing with far better probabilities, so its mistakes are far harder to spot.
+
+**Other generators** use the same "predict, then repeat" idea on other data. **Diffusion models** generate images by starting from random noise and removing a little of it at each step, often with a transformer predicting the noise. Speech and music models generate **audio tokens** one at a time, much like text.
+
+</WorkedExample>
+
+<Check
+  id="hallucination-why"
+  question="Why can a model write a confident, fluent answer that is false?"
+  options={[
+    "It picks likely tokens, and nothing in the loop checks facts",
+    "It is deliberately lying",
+    "Its temperature is always too high"
+  ]}
+  answer="It picks likely tokens, and nothing in the loop checks facts"
+  hint="What does each step of the loop optimize for?"
+  explanation="Generation chooses probable text. Truth only shows up when the right facts are in the weights or in the context."
+/>
+
+<Check
+  id="hallucination-fix"
+  question="Clause must answer from the user's actual contract, not from memory. What is the main fix?"
+  options={["Put the relevant clauses into the context window", "Raise the temperature", "Use a bigger vocabulary"]}
+  answer="Put the relevant clauses into the context window"
+  hint="Where does the model read facts from during generation?"
+  explanation="Retrieval puts the real clause text in the context, so the likely answer is also the true one. Module 5 builds it."
+/>
+
+<RunIt>
+
+```python
+clauses = [
+    "payment is due within 45 days of the invoice date",
+    "liability of either party is limited to the fees paid in the last 12 months",
+    "this agreement is governed by the laws of england and wales",
+]
+seen = {pair for c in clauses for pair in zip(c.split(), c.split()[1:])}
+generated = "payment is limited to the laws of the last 12 months".split()
+pairs = list(zip(generated, generated[1:]))
+print("pairs seen in training:", sum(p in seen for p in pairs), "of", len(pairs))
+print("whole sentence in training:", " ".join(generated) in clauses)
+```
+
+All pairs come from the real clauses, yet the whole sentence was never in them.
+
+</RunIt>

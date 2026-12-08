@@ -131,6 +131,13 @@ A short code block and what it prints.
 | `rnn-memory` | See how much of word 1 is left after each step of an RNN | 2.8 |
 | `embedding-space` | Words as 2D vectors; pick one to rank the rest by cosine similarity | 2.9 |
 | `attention` | Query, key, and softmax for "it" in the trophy and suitcase sentence | 2.10 |
+| `next-token` | Generate a clause word by word, greedy or sampled, from the eight Clause clauses | 3.2 |
+| `softmax-temperature` | Divide five scores by a temperature and see the probabilities change | 3.3 |
+| `sampling-filters` | Apply top-k and top-p, and see which tokens survive and their new probabilities | 3.4 |
+| `context-window` | Shrink the window over a chat and see what the model can no longer see | 3.5 |
+| `gpu-memory` | Pick a model, format, device, and context; see weights + KV cache + overhead against usable memory | 4.1 |
+| `quantize` | Quantize eight weights to 16, 8, 4, 3, or 2 bits and see the stored integers and the error | 4.2 |
+| `prefill-decode` | Prompt length, output length, and device; see time to first token and decode speed | 4.4 |
 
 New widgets are React components in `components/widgets/`, registered in `components/widgets/registry.ts`. Ask a developer to add one, then use its name here.
 

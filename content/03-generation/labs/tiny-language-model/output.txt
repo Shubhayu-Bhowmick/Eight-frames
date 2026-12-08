@@ -1,0 +1,5 @@
+after 'the': {'supplier': 0.22, 'customer': 0.22, 'invoice': 0.11, 'other': 0.11, 'laws': 0.11, 'fees': 0.11, 'last': 0.11}
+at t=0.3:    {'supplier': 0.4, 'customer': 0.4, 'invoice': 0.04, 'other': 0.04, 'laws': 0.04, 'fees': 0.04, 'last': 0.04}
+t=0.3: this agreement with 30 days written notice
+t=1.0: payment is limited to the laws of the last 12 months
+t=2.0: the laws of either party may terminate immediately if the invoice date

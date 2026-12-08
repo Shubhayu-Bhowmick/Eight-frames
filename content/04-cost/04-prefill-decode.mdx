@@ -1,0 +1,61 @@
+---
+title: Prefill and decode
+group: Speed
+mentalModel: Prefill reads the whole prompt in one parallel pass and is limited by compute; decode makes one token per pass and is limited by memory bandwidth.
+---
+
+<WhereWeAre>
+Memory decides whether a model fits. This topic covers what decides how fast it runs, which splits into two very different phases.
+</WhereWeAre>
+
+<Question>
+Why does a model pause before answering, then stream words at a steady pace?
+</Question>
+
+<MentalModel>
+In **prefill**, all prompt tokens go through the network together in one big matrix multiply, which keeps the processor busy, so its speed depends on **compute**. In **decode**, each new token needs a full pass that reads **every weight** from memory for just one token, so its speed depends on **memory bandwidth**. A good rule of thumb: decode speed is at most `bandwidth ÷ model size`.
+</MentalModel>
+
+<WorkedExample title="Llama 3.1 8B at Q4_K_M (4.92 GB)">
+
+| Device | Bandwidth | Decode, at most |
+|---|---|---|
+| Laptop, CPU only (dual-channel DDR5) | 90 GB/s | 18 tokens/s |
+| MacBook with M5 | 153 GB/s | 31 tokens/s |
+| RTX 5060 Ti | 448 GB/s | 91 tokens/s |
+| RTX 5090 | 1,792 GB/s | 364 tokens/s |
+
+Real speeds are somewhat lower. **Prefill:** a 1,000-token prompt needs about `2 × 8 billion × 1,000 = 16 trillion` operations; on a chip doing 20 trillion per second, that is about **0.8 seconds** before the first token, called the **time to first token**. (Bandwidths are vendor specs as of December 2026.)
+
+</WorkedExample>
+
+<Interactive name="prefill-decode" />
+
+<Check
+  id="decode-speed"
+  question="A 4 GB model runs on a device with 200 GB/s of memory bandwidth. What is its decode speed, at most, in tokens per second?"
+  answer={["50"]}
+  hint="Divide the bandwidth by the model size."
+  explanation="200 ÷ 4 = 50 tokens per second, because each token reads all 4 GB once."
+/>
+
+<Check
+  id="decode-bound"
+  question="Which change speeds up decoding the most?"
+  options={["A smaller model file, or more memory bandwidth", "A shorter prompt", "More CPU cores with the same memory"]}
+  answer="A smaller model file, or more memory bandwidth"
+  hint="What does every decode step have to read?"
+  explanation="Decode reads every weight per token, so a smaller (quantized) model or faster memory helps most."
+/>
+
+<RunIt>
+
+```python
+model_gb = 4.92   # Llama 3.1 8B at Q4_K_M
+for device, bandwidth in [("CPU, DDR5", 90), ("M5", 153), ("RTX 5060 Ti", 448), ("RTX 5090", 1792)]:
+    print(f"{device:12} up to {bandwidth / model_gb:5.0f} tokens/s")
+```
+
+Each line is the upper limit on decode speed for that device.
+
+</RunIt>

@@ -1,0 +1,64 @@
+---
+title: Number formats and quantization
+group: Memory
+mentalModel: Quantization stores each weight with fewer bits, trading a little accuracy for a model that is smaller and faster.
+---
+
+<WhereWeAre>
+In 4.1, an 8B model needed 16 GB in FP16, too much for a typical laptop. This topic shrinks it to under 5 GB.
+</WhereWeAre>
+
+<Question>
+How can a model shrink to a quarter of its size and still work?
+</Question>
+
+<MentalModel>
+**Quantization** replaces each weight with a small integer, for example one of 16 levels for 4 bits, plus one shared **scale** per block of weights. Reading a weight back is just `integer × scale`, which lands close to the original. 8-bit is nearly lossless and 4-bit usually loses little quality, but below 4 bits the errors start to show.
+</MentalModel>
+
+<WorkedExample title="Eight weights at 4 bits">
+
+Weights: `0.82, −0.31, 0.05, −0.97, 0.44, 0.18, −0.62, 0.71`.
+
+1. 4 bits allow integers from −7 to 7 (symmetric). The largest weight is 0.97, so the scale is `0.97 ÷ 7 ≈ 0.1386`.
+2. Divide and round: `0.82 ÷ 0.1386 = 5.92`, stored as **6**. All eight become `6, −2, 0, −7, 3, 1, −4, 5`.
+3. Read back: `6 × 0.1386 = 0.831`, close to 0.82. The average error is about **0.03**; at 8 bits it is 0.002, and at 2 bits it is 0.22.
+
+**On disk**, local models usually come as **GGUF** files with formats such as **Q8_0** (about 8.5 bits per weight, including the scales) and **Q4_K_M** (about 4.9). Llama 3.1 8B at Q4_K_M is about **4.9 GB** instead of 16.
+
+</WorkedExample>
+
+<Interactive name="quantize" />
+
+<Check
+  id="quant-integer"
+  question="The scale is 0.1386. Which integer stores the weight 0.44?"
+  answer={["3"]}
+  hint="Divide 0.44 by the scale and round to the nearest whole number."
+  explanation="0.44 ÷ 0.1386 = 3.17, which rounds to 3."
+/>
+
+<Check
+  id="quant-size"
+  question="About how big is an 8B model at 8 bits per weight?"
+  options={["About 8 GB", "About 16 GB", "About 4 GB"]}
+  answer="About 8 GB"
+  hint="8 bits is 1 byte."
+  explanation="8 billion weights × 1 byte = 8 GB. Q8_0's scales add a little, to about 8.5 GB."
+/>
+
+<RunIt>
+
+```python
+weights = [0.82, -0.31, 0.05, -0.97, 0.44, 0.18, -0.62, 0.71]
+for bits in [8, 4, 2]:
+    top = 2 ** bits // 2 - 1                  # e.g. 4 bits → integers −7..7
+    scale = max(abs(w) for w in weights) / top
+    stored = [round(w / scale) for w in weights]
+    error = sum(abs(w - q * scale) for w, q in zip(weights, stored)) / len(weights)
+    print(bits, "bits:", stored, "average error", round(error, 3))
+```
+
+Fewer bits give smaller integers and a bigger average error.
+
+</RunIt>

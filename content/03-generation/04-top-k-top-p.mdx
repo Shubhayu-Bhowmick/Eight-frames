@@ -1,0 +1,49 @@
+---
+title: Top-k and top-p sampling
+group: Generating text
+mentalModel: Top-k and top-p cut off the unlikely tail before sampling, so the model can be varied without ever picking nonsense.
+---
+
+<WhereWeAre>
+Temperature makes sampling more or less random, but even at temperature 1 "banana" keeps a small chance. This topic removes that tail, then you build a complete tiny generator.
+</WhereWeAre>
+
+<Question>
+How do we get variety without the occasional absurd token?
+</Question>
+
+<MentalModel>
+**Top-k** keeps only the k most likely tokens. **Top-p** (also called nucleus sampling) keeps the smallest group of top tokens whose probabilities add up to at least p. The survivors are rescaled to add up to 1, and one of them is sampled.
+</MentalModel>
+
+<WorkedExample title="Filtering the payment example">
+
+At temperature 1: "30" 0.45, "45" 0.30, "60" 0.17, "the" 0.07, "banana" 0.008.
+
+1. **Top-k = 2** keeps "30" and "45". Together they are 0.752, so they become `0.45 ÷ 0.752 = 0.60` and `0.30 ÷ 0.752 = 0.40`.
+2. **Top-p = 0.9** adds tokens from the top until the sum reaches 0.9: 0.45, then 0.75, then 0.92. It keeps 3 tokens and drops "the" and "banana".
+3. When the model is very sure, top-p keeps just one or two tokens; when it is unsure, it keeps many. That is why top-p is a popular default.
+
+Local runtimes expose all three settings, usually called `temperature`, `top_k`, and `top_p`.
+
+</WorkedExample>
+
+<Interactive name="sampling-filters" />
+
+<Check
+  id="topk-renorm"
+  question="Top-k = 2 keeps tokens with probabilities 0.6 and 0.2. What is the first token's probability after rescaling?"
+  answer={["0.75", ".75"]}
+  hint="Divide by the total of the survivors: 0.6 + 0.2."
+  explanation="0.6 ÷ 0.8 = 0.75."
+/>
+
+<Check
+  id="topp-count"
+  question="Probabilities are 0.5, 0.3, 0.15, and 0.05. With top-p = 0.75, how many tokens survive?"
+  answer={["2", "two"]}
+  hint="Add from the top until the sum reaches at least 0.75."
+  explanation="0.5 is not enough; 0.5 + 0.3 = 0.8 reaches 0.75, so 2 tokens survive."
+/>
+
+<CodeLab lab="tiny-language-model" />
