@@ -1,0 +1,64 @@
+---
+title: "Learning signals: where the right answer comes from"
+group: Judging and choosing models
+mentalModel: Every model learns from an error signal, and where that signal comes from decides the kind of learning.
+---
+
+<WhereWeAre>
+Every model so far learned from examples with the right answer attached. This topic asks where that answer comes from, and what happens when there isn't one.
+</WhereWeAre>
+
+<Question>
+What if your data has no right answers attached?
+</Question>
+
+<MentalModel>
+**Supervised** learning uses labeled answers, like house prices. **Unsupervised** learning finds structure with no answers at all, like grouping similar customers. **Self-supervised** learning makes its own answers from the data, which is how LLMs learn, and **reinforcement** learning gets rewards or penalties for its actions.
+</MentalModel>
+
+<WorkedExample title="Four ways to get a signal">
+
+| Data | Where the signal comes from | Kind of learning |
+|---|---|---|
+| Emails marked spam or not spam | A label on every example | Supervised |
+| Customer purchases with no labels | Nothing; group similar customers together | Unsupervised |
+| "The cat sat on the ___" | The word that really comes next in the text | Self-supervised |
+| A program learning to play a game | The score after each move | Reinforcement |
+
+Self-supervised learning is why LLMs can learn from huge amounts of raw text: no one has to label anything.
+
+</WorkedExample>
+
+<Interactive name="k-means" />
+
+<Check
+  id="signals-llm"
+  question="An LLM reads 'The cat sat on the' and guesses the next word, then checks the word that really comes next. Which kind of learning is that?"
+  options={["Supervised", "Unsupervised", "Self-supervised", "Reinforcement"]}
+  answer="Self-supervised"
+  hint="Did anyone label this example, or does the text supply its own answer?"
+  explanation="The text itself provides the answer, so no one has to label anything. That is self-supervised learning."
+/>
+
+<Check
+  id="signals-no-labels"
+  question="You have 10,000 customer records and no labels. Which can you use: k-NN or k-means?"
+  options={["k-NN", "k-means"]}
+  answer="k-means"
+  hint="k-NN predicts by copying the labels of similar examples. What would it copy here?"
+  explanation="k-NN needs labels to copy, and there are none. k-means groups the records without any labels."
+/>
+
+<RunIt>
+
+```python
+text = "the cat sat on the mat"
+words = text.split()
+pairs = [(words[i], words[i + 1]) for i in range(len(words) - 1)]
+for given, answer in pairs:
+    print(given, "->", answer)
+```
+
+This prints five pairs, from `the -> cat` to `the -> mat`. Every sentence turns itself into training examples, with no labeling needed.
+
+</RunIt>

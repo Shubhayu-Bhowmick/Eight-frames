@@ -13,7 +13,7 @@ export default function Home() {
       m.topics.map((t) => ({ key: t.key, checkIds: t.checkIds, href: topicHref(m.slug, t.slug), label: `${t.code} ${t.title}` })),
     );
   return (
-    <div className="grid-paper flex-1 text-ink">
+    <div data-page-root className="grid-paper flex-1 text-ink">
       <SiteHeader />
 
       <main className="mx-auto w-full max-w-7xl px-6 pb-20 pt-16 sm:px-10">

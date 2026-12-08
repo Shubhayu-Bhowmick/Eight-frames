@@ -1,0 +1,64 @@
+---
+title: Classical model families
+group: Judging and choosing models
+mentalModel: Classical models are different shapes of function filling the same slot, and all of them are trained to lower a loss.
+---
+
+<WhereWeAre>
+So far, the model has been a straight line. This topic shows the other common shapes, and when each one fits.
+</WhereWeAre>
+
+<Question>
+Which kind of model should fill the "model" slot?
+</Question>
+
+<MentalModel>
+**Linear regression** draws the best straight line. A **decision tree** asks a chain of yes/no questions and predicts one value per group. **k-nearest neighbors** (k-NN) copies the average answer of the k most similar known examples.
+</MentalModel>
+
+<WorkedExample title="One house, three predictions">
+
+Four known houses: 50 m² → 100, 60 m² → 120, 90 m² → 200, and 100 m² → 220 (prices in thousands). Predict a **65 m²** house:
+
+1. **Linear regression:** the best line is about `price = 2.47 × size − 25.3`, which gives about **135**.
+2. **Decision tree:** it asks "size below 75?". Yes, so it predicts the average of 100 and 120, which is **110**.
+3. **k-NN with k = 2:** the two closest houses are 60 m² (5 away) and 50 m² (15 away), so it predicts `(120 + 100) ÷ 2 =` **110**.
+
+Same data, three answers. A sensible habit is to try a simple model first as a baseline, then compare test errors.
+
+</WorkedExample>
+
+<Interactive name="model-families" />
+
+<Check
+  id="families-knn-one"
+  question="Using the same four houses, what does k-NN with k = 1 predict for a 92 m² house?"
+  answer={["200", "200.0"]}
+  hint="With k = 1, find the single closest known house and copy its price."
+  explanation="The closest house is 90 m² (2 away), so k-NN copies its price: 200."
+/>
+
+<Check
+  id="families-spreadsheet"
+  question="Your data is a spreadsheet with location, size, and age, and prices jump a lot between neighborhoods. Which family is often strongest here?"
+  options={["Linear regression", "Tree-based models", "k-nearest neighbors"]}
+  answer="Tree-based models"
+  hint="Which model can split the data into groups, like one neighborhood at a time?"
+  explanation="Trees split the data into groups, so they handle jumps between neighborhoods that a single straight line can't."
+/>
+
+<RunIt>
+
+```python
+houses = [(50, 100), (60, 120), (90, 200), (100, 220)]
+
+def knn(size, k):
+    nearest = sorted(houses, key=lambda h: abs(h[0] - size))[:k]
+    return sum(price for _, price in nearest) / k
+
+print(knn(65, 2), knn(92, 1))
+```
+
+This prints `110.0 200.0`, matching the worked example and the check.
+
+</RunIt>

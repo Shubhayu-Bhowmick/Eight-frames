@@ -1,0 +1,70 @@
+---
+title: Overfitting and the test set
+group: Judging and choosing models
+mentalModel: A model is only useful on data it has never seen, so you always judge it on a test set it never trained on.
+---
+
+<WhereWeAre>
+In 1.6, the loop drove the training loss down. But a low training loss can mislead you, and this topic shows how.
+</WhereWeAre>
+
+<Question>
+If the training loss is tiny, is the model good?
+</Question>
+
+<MentalModel>
+A flexible enough model can memorize its training examples, noise included, and score perfectly while failing on new data; that is **overfitting**. A model too simple to capture the pattern does badly everywhere; that is **underfitting**. Holding back a **test set** and checking the error there tells you which one you have.
+</MentalModel>
+
+<WorkedExample title="Three curves, two scores">
+
+Twelve points follow a wavy pattern with some noise. Eight are used for training and four are kept hidden as the test set. Here are three curves of growing flexibility:
+
+| Curve | Training error | Test error | Verdict |
+|---|---|---|---|
+| Straight line (degree 1) | 0.113 | 0.107 | Too simple: both errors are high |
+| Gentle curve (degree 3) | 0.016 | 0.006 | Good: both errors are low |
+| Wiggly curve (degree 7) | 0.000 | 1.663 | Overfit: perfect on training, bad on test |
+
+The wiggly curve passes through every training point exactly, which is why its training error is zero. It got there by bending through the noise.
+
+</WorkedExample>
+
+<Interactive name="overfitting" />
+
+<Check
+  id="overfitting-ship"
+  question="Model A has a training error of 0.01 and a test error of 0.90. Model B has a training error of 0.05 and a test error of 0.06. Which would you ship?"
+  options={["Model A", "Model B"]}
+  answer="Model B"
+  hint="Which number tells you how the model will do on data it has never seen?"
+  explanation="Model B's test error is far lower. Model A memorized its training data and fails on new examples."
+/>
+
+<Check
+  id="overfitting-diagnose"
+  question="A model has a training error of 0.40 and a test error of 0.42, and both are high for this task. What is the likely problem?"
+  options={["Overfitting", "Underfitting", "Nothing is wrong"]}
+  answer="Underfitting"
+  hint="Overfitting shows a big gap between the two errors. What does it mean when both are high?"
+  explanation="Both errors are high and close together, so the model is too simple to capture the pattern."
+/>
+
+<RunIt>
+
+```python
+train = {1: 3, 2: 5, 3: 7}   # examples of y = 2x + 1
+
+def memorizer(x):
+    return train.get(x, 0)   # only knows what it saw
+
+def rule(x):
+    return 2 * x + 1         # learned the pattern
+
+for x in [2, 10]:
+    print(x, memorizer(x), rule(x))
+```
+
+This prints `2 5 5` and `10 0 21`. The memorizer has zero training error, but it fails on the unseen `x = 10`.
+
+</RunIt>

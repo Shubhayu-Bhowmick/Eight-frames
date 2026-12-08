@@ -1,0 +1,69 @@
+---
+title: Why hand-made features fail on raw images
+group: Bridge
+mentalModel: Classical models need someone to hand-pick useful features, which works for spreadsheets but fails on raw pixels, audio, and text.
+---
+
+<WhereWeAre>
+Module 1 used neat inputs like size and age. Real-world data is often messier, and this is where classical models reach their limit.
+</WhereWeAre>
+
+<Question>
+Why can't we feed a photo's pixels into linear regression and get "cat" or "dog"?
+</Question>
+
+<MentalModel>
+A classical model treats each input number as a fixed feature, so pixel 15 always means the same thing. In an image, meaning lives in **patterns** of pixels, and moving the same cat a little changes many of the numbers. Hand-writing features like "pointy ears" that work in every photo is practically impossible, which is why Module 2 builds models that **learn their own features**.
+</MentalModel>
+
+<WorkedExample title="One pixel to the right">
+
+Take a 6 × 6 image of the letter T. Flattened row by row, it is a list of 36 numbers: 1 for ink, 0 for blank.
+
+1. The T has 7 ink pixels: 4 across the top and 3 down the stem.
+2. Move it one pixel to the right. Only 3 ink pixels stay where they were, and 4 move to new positions.
+3. Comparing the two lists, **8 of the 36 numbers changed**, even though it is obviously the same T.
+
+A model that learned "this exact pixel is ink, so it's a T" is now wrong.
+
+</WorkedExample>
+
+<Interactive name="pixel-shift" />
+
+<Check
+  id="features-which-input"
+  question="Which input works well for a classical model as it is?"
+  options={["A spreadsheet of house size, age, and location", "The raw pixels of a photo", "A raw audio recording"]}
+  answer="A spreadsheet of house size, age, and location"
+  hint="Which one already has a meaningful number in each column?"
+  explanation="Each spreadsheet column is already a useful feature. Pixels and audio samples only mean something in patterns."
+/>
+
+<Check
+  id="features-flatten"
+  question="A 28 × 28 grayscale image is flattened into one list of numbers. How many numbers is that?"
+  answer={["784"]}
+  hint="One number per pixel: rows times columns."
+  explanation="28 × 28 = 784 numbers, one per pixel. Module 2 starts from exactly this kind of input."
+/>
+
+<RunIt>
+
+```python
+image = [
+    "......",
+    ".####.",
+    "...#..",
+    "...#..",
+    "...#..",
+    "......",
+]
+pixels = [1 if ch == "#" else 0 for row in image for ch in row]
+shifted = [1 if ch == "#" else 0 for row in image for ch in "." + row[:-1]]
+changed = sum(a != b for a, b in zip(pixels, shifted))
+print(len(pixels), changed)
+```
+
+This prints `36 8`: the same T, but 8 of its 36 numbers are different.
+
+</RunIt>

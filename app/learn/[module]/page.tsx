@@ -24,7 +24,7 @@ export default async function ModulePage({ params }: PageProps<"/learn/[module]"
   const nextModule = getCourse().modules.find((m) => m.number === mod.number + 1);
 
   return (
-    <div className="grid-paper flex-1">
+    <div data-page-root className="grid-paper flex-1">
       <SiteHeader crumbs={[{ label: `Module ${mod.number}: ${mod.title}` }]} />
       <main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-10">
         <ModuleMap module={mod} nextModule={nextModule} />

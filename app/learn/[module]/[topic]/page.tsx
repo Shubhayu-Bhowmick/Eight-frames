@@ -56,7 +56,7 @@ export default async function TopicPage({ params }: PageProps<"/learn/[module]/[
   };
 
   return (
-    <div className="flex-1">
+    <div data-page-root className="flex-1">
       <SiteHeader
         crumbs={[
           { label: `Module ${mod.number}: ${mod.title}`, href: `/learn/${mod.slug}` },

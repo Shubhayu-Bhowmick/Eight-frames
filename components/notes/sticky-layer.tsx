@@ -33,6 +33,13 @@ function findAnchor(target: EventTarget | Node | null): HTMLElement | null {
 
 export function StickyLayer({ pageTitle }: { pageTitle: string }) {
   const page = usePathname();
+  // Next.js can keep a visited page mounted but hidden, so every search is
+  // scoped to this page's root element, never the whole document.
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const root = useCallback(
+    (): ParentNode => markerRef.current?.closest("[data-page-root]") ?? document,
+    [],
+  );
   const state = useSavedState();
   const notes = useMemo(() => state.notes.filter((n) => n.page === page), [state.notes, page]);
   const [noting, setNoting] = useState(false);
@@ -42,7 +49,7 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
   // Find where each note belongs, re-attach notes whose text moved, and
   // create a slot inside each anchor to render its notes into.
   useEffect(() => {
-    const anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-anchor]"));
+    const anchors = Array.from(root().querySelectorAll<HTMLElement>("[data-anchor]"));
     const byId = new Map(anchors.map((a) => [a.dataset.anchor!, a]));
     const next = new Map<string, HTMLElement>();
 
@@ -77,16 +84,18 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
     }
 
     // Remove slots that no longer hold notes.
-    document.querySelectorAll<HTMLElement>(`[${SLOT_ATTR}]`).forEach((slot) => {
-      if (![...next.values()].includes(slot)) slot.remove();
-    });
+    root()
+      .querySelectorAll<HTMLElement>(`[${SLOT_ATTR}]`)
+      .forEach((slot) => {
+        if (![...next.values()].includes(slot)) slot.remove();
+      });
     // Render into the new slots on the next frame.
     const frame = requestAnimationFrame(() => setSlots(next));
     return () => cancelAnimationFrame(frame);
-  }, [notes]);
+  }, [notes, root]);
 
-  // Remove all slots when leaving the page.
-  useEffect(() => () => document.querySelectorAll(`[${SLOT_ATTR}]`).forEach((s) => s.remove()), []);
+  // Remove this page's slots when it unmounts or is hidden.
+  useEffect(() => () => root().querySelectorAll(`[${SLOT_ATTR}]`).forEach((s) => s.remove()), [root]);
 
   // Scroll to a note when arriving from the notes panel (#note-<id>).
   useEffect(() => {
@@ -105,7 +114,9 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
   // on click or Enter instead of following links.
   useEffect(() => {
     if (!noting) return;
-    const anchors = Array.from(document.querySelectorAll<HTMLElement>("[data-anchor]"));
+    const scope = root();
+    const inScope = (el: HTMLElement | null) => (el && (scope === document || (scope as Element).contains(el)) ? el : null);
+    const anchors = Array.from(scope.querySelectorAll<HTMLElement>("[data-anchor]"));
     const added: HTMLElement[] = [];
     anchors.forEach((a) => {
       if (!a.hasAttribute("tabindex")) {
@@ -119,9 +130,9 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
       hovered = el;
       hovered?.setAttribute("data-note-target", "");
     };
-    const onMove = (e: MouseEvent) => setHover(findAnchor(e.target));
+    const onMove = (e: MouseEvent) => setHover(inScope(findAnchor(e.target)));
     const onClick = (e: MouseEvent) => {
-      const el = findAnchor(e.target);
+      const el = inScope(findAnchor(e.target));
       if (!el) return;
       e.preventDefault();
       e.stopPropagation();
@@ -146,7 +157,7 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
       document.removeEventListener("click", onClick, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [noting, startNote]);
+  }, [noting, startNote, root]);
 
   const onAddClick = () => {
     if (noting) return setNoting(false);
@@ -173,6 +184,7 @@ export function StickyLayer({ pageTitle }: { pageTitle: string }) {
 
   return (
     <>
+      <span ref={markerRef} hidden />
       {[...slots.entries()].map(([anchorId, slot]) =>
         createPortal(
           <NoteStack
