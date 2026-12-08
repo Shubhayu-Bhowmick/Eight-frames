@@ -1,0 +1,11 @@
+{
+  "title": "Representation",
+  "question": "How can a model build its own features from raw data?",
+  "status": "soon",
+  "groups": [
+    "Neural network basics",
+    "Architectures",
+    "Toward transformers"
+  ],
+  "bridge": "These networks recognize and represent data. Module 3 turns them into models that generate."
+}

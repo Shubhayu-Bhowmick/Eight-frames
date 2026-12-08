@@ -1,30 +1,15 @@
 import Link from "next/link";
-import { lessonSteps, modules } from "@/lib/modules";
+import { SiteHeader } from "@/components/site-header";
+import { getCourse, topicHref } from "@/lib/content";
+import { lessonSteps } from "@/lib/lesson-steps";
 
 export default function Home() {
+  const { modules } = getCourse();
+  const first = modules.find((m) => m.status === "open" && m.topics.length > 0);
+  const start = first ? topicHref(first.slug, first.topics[0].slug) : "#map";
   return (
     <div className="grid-paper flex-1 text-ink">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line bg-bg px-6 py-5 sm:px-10">
-        <Link href="/" className="flex items-center gap-3 text-ink no-underline">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" strokeWidth="2.2" aria-hidden="true">
-              <circle cx="5" cy="12" r="2.5" />
-              <circle cx="19" cy="6" r="2.5" />
-              <circle cx="19" cy="18" r="2.5" />
-              <path d="M7.3 11 16.7 7M7.3 13l9.4 4" />
-            </svg>
-          </span>
-          <span className="font-display text-lg font-bold">8 Frames</span>
-        </Link>
-        <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label="Main">
-          <a href="#map" className="rounded-lg bg-surface-raised px-4 py-2.5 text-ink">Course map</a>
-          <span className="px-4 py-2.5 text-ink-muted">Notebook</span>
-          <span className="flex items-center gap-2 px-4 py-2.5 text-ink-muted">
-            My notes
-            <span className="rounded-md bg-note px-1.5 font-mono text-xs text-on-note">0</span>
-          </span>
-        </nav>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto w-full max-w-7xl px-6 pb-20 pt-16 sm:px-10">
         <section className="flex flex-wrap items-end justify-between gap-12">
@@ -41,7 +26,9 @@ export default function Home() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <span className="rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-on-accent">Start Module 1</span>
+            <Link href={start} className="rounded-[10px] bg-accent px-5 py-3.5 font-semibold text-on-accent">
+              Start Module 1
+            </Link>
             <a href="#map" className="rounded-[10px] border border-line-strong px-5 py-3.5 font-medium text-ink">
               Explore the map
             </a>
@@ -68,12 +55,14 @@ export default function Home() {
           </div>
           <ol className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
             {modules.map((m) => {
-              const available = m.status === "available";
+              const available = m.status === "open";
               return (
                 <li
                   key={m.slug}
-                  className={`flex min-h-[200px] flex-col gap-3 rounded-[14px] p-5 ${
-                    available ? "border border-line-strong bg-surface-raised" : "border border-dashed border-line-strong opacity-75"
+                  className={`relative flex min-h-[200px] flex-col gap-3 rounded-[14px] p-5 ${
+                    available
+                      ? "border border-line-strong bg-surface-raised hover:border-ink-muted"
+                      : "border border-dashed border-line-strong opacity-75"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -83,10 +72,18 @@ export default function Home() {
                         available ? "border border-accent text-accent" : "border border-line-strong text-ink-faint"
                       }`}
                     >
-                      {available ? "OPEN" : "SOON"}
+                      {available ? `${m.topics.length} TOPICS` : "SOON"}
                     </span>
                   </div>
-                  <h3 className="font-display text-2xl font-semibold">{m.name}</h3>
+                  <h3 className="font-display text-2xl font-semibold">
+                    {available ? (
+                      <Link href={`/learn/${m.slug}`} className="text-ink after:absolute after:inset-0">
+                        {m.title}
+                      </Link>
+                    ) : (
+                      m.title
+                    )}
+                  </h3>
                   <p className="text-sm leading-normal text-ink-soft">{m.question}</p>
                 </li>
               );

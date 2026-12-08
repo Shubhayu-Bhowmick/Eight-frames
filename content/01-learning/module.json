@@ -1,0 +1,12 @@
+{
+  "title": "Learning",
+  "question": "How can a program learn its own rules from examples?",
+  "status": "open",
+  "groups": [
+    "Why models",
+    "The training loop",
+    "Judging and choosing models",
+    "Bridge"
+  ],
+  "bridge": "Classical models need someone to hand-pick the input features, which fails on raw pixels, audio, and text. Module 2 builds models that learn their own features."
+}

@@ -1,0 +1,49 @@
+---
+title: "Parameters: where a model keeps what it learns"
+group: The training loop
+mentalModel: A model stores everything it learns as numbers called parameters.
+---
+
+<WhereWeAre>
+In 1.1, a model learned its own rules from examples. The next question is where it keeps them.
+</WhereWeAre>
+
+<Question>
+If a model learns its own rules, where are those rules stored?
+</Question>
+
+<MentalModel>
+A simple house-price model is `price = w × size + b`, where `w` and `b` are its two **parameters**. Learning means finding good values for them. Large language models work the same way, with billions of parameters.
+</MentalModel>
+
+<WorkedExample title="Predicting a house price">
+
+Say training found `w = 2000` and `b = 50000`, and a house is `100` square meters.
+
+1. Multiply `w × size`: `2000 × 100 = 200,000`.
+2. Add `b`: `200,000 + 50,000 = 250,000`.
+
+The model predicts a price of **250,000**.
+
+</WorkedExample>
+
+<Check
+  id="parameters-price"
+  question="With w = 1500, b = 20000, and a house of 80 square meters, what price does the model predict?"
+  answer={["140000", "140,000"]}
+  hint="First multiply w × size, then add b."
+  explanation="1500 × 80 = 120,000, and 120,000 + 20,000 = 140,000."
+/>
+
+<RunIt>
+
+```python
+w, b = 2000, 50000
+size = 100
+price = w * size + b
+print(price)
+```
+
+This prints `250000`. Change `size` and see how the prediction moves.
+
+</RunIt>

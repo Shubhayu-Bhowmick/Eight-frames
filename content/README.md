@@ -1,0 +1,134 @@
+# Editing the course content
+
+Everything learners read in 8 Frames lives in this folder. You never need to touch `app/`, `components/`, or `lib/` to change the course.
+
+## Folder layout
+
+```
+content/
+  README.md                 this guide
+  course.json               course title and tagline
+  glossary.json             terms and plain definitions
+  01-learning/              one folder per module
+    module.json             the module's question, topic groups, and bridge
+    01-why-models.mdx       one file per topic, in teaching order
+    02-parameters.mdx
+    images/                 pictures used by this module's topics
+    labs/
+      gradient-descent/     one folder per code lab
+        lab.json            title, task, and hints
+        starter.py          the code the learner starts with
+        solution.py         the reference answer
+        output.txt          output recorded from a real run of solution.py
+  02-representation/
+    module.json
+    ...
+```
+
+## Naming rules
+
+- **The number prefix sets the order.** Module folders are `NN-name`, topic files are `NN-name.mdx`, both numbered from `01` with no gaps. To move a topic, rename its file.
+- **The number never appears in the URL.** `01-learning/02-parameters.mdx` is served at `/learn/learning/parameters`.
+- Names use lowercase letters, digits, and hyphens only.
+
+## module.json
+
+```json
+{
+  "title": "Learning",
+  "question": "How can a program learn its own rules from examples?",
+  "status": "open",
+  "groups": ["Why models", "The training loop", "Judging and choosing models", "Bridge"],
+  "bridge": "One or two sentences on why the next module exists."
+}
+```
+
+- `status` is `"open"` (learners can see it) or `"soon"` (shown on the map as coming soon). An open module needs at least one topic.
+- `groups` are the themes shown on the module's mind map. Every topic names one of them.
+
+## A topic file
+
+Each topic is one MDX file: a short header between `---` lines, then the lesson blocks in this order.
+
+```mdx
+---
+title: Why use a model at all?
+group: Why models
+mentalModel: A rule is an instruction you write yourself, and a model learns its own instructions from examples.
+---
+
+<WhereWeAre>
+One line: where the learner is coming from and why this topic comes now.
+</WhereWeAre>
+
+<Question>
+The question a developer would naturally ask.
+</Question>
+
+<MentalModel>
+Up to three plain sentences that explain the mental-model line from the header.
+</MentalModel>
+
+<WorkedExample title="A short title">
+Small, real numbers, step by step.
+</WorkedExample>
+
+<Interactive name="loss-bowl" />
+
+<Check
+  id="unique-check-id"
+  question="A short question the learner answers before moving on."
+  options={["Rule", "Model"]}
+  answer="Rule"
+  hint="Splits the step into something smaller. Never gives the answer."
+  explanation="Why the answer is right, in one sentence."
+/>
+
+<RunIt>
+A short code block and what it prints.
+</RunIt>
+```
+
+### Header fields
+
+| Field | Required | What it is |
+|---|---|---|
+| `title` | Yes | The topic's name. Wrap it in quotes if it contains a colon. |
+| `group` | Yes | One of the module's `groups`. |
+| `mentalModel` | Yes | The one-sentence mental model. It is shown in bold in the `<MentalModel>` block and saved to the learner's notebook. |
+
+### Lesson blocks
+
+| Block | Required | Notes |
+|---|---|---|
+| `<WhereWeAre>` | Yes | One or two sentences. Links to the previous and next topics are added automatically. |
+| `<Question>` | Yes | One question. |
+| `<MentalModel>` | Yes | Up to three sentences; the bold line comes from the header. |
+| `<WorkedExample title="...">` | Yes | Real numbers. Markdown, lists, and code blocks work inside. |
+| `<Interactive name="..." />` | No | A widget from the widget library. Shows a placeholder until that widget exists. |
+| `<Check ... />` | Yes, at least one | With `options`, the learner picks one; without, they type an answer. `answer` can be a list of accepted spellings, such as `{["140000", "140,000"]}`. Every `id` must be unique across the course. |
+| `<RunIt>` | Yes | A short code block. |
+
+## Writing style
+
+These rules come from testing the course with real learners:
+
+1. **Start with the question** a developer would ask, then the concept.
+2. **Four sentences at most** per idea: one mental-model line plus up to three plain sentences. Bold the key terms.
+3. **Real numbers before widgets.** Every concept gets a small worked example first.
+4. **Follow the order the system runs in**: predict, then measure, then adjust.
+5. **Label things the same way everywhere**: weights on arrows, biases in boxes.
+6. **Teach a helper where it is used**, not as a detour.
+7. **Simplest English**, full sentences, nothing left to read between the lines.
+
+## Labs
+
+A lab folder needs all four files: `lab.json`, `starter.py`, `solution.py`, and `output.txt`. Record `output.txt` by running `solution.py` for real, and note the versions in `lab.json` under `recordedWith`. Never type an output by hand.
+
+## Checking your changes
+
+```bash
+npm run check:content
+```
+
+This catches missing header fields, unknown groups, numbering gaps, duplicate check ids, and incomplete labs. Then run `npm run dev` and open the topic to read it as a learner would.

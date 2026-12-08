@@ -1,0 +1,30 @@
+[
+  {
+    "term": "Model",
+    "definition": "A program that learns its own rules from examples instead of having them written by hand."
+  },
+  {
+    "term": "Parameter",
+    "definition": "A number inside a model that training adjusts. A model stores everything it learns in its parameters."
+  },
+  {
+    "term": "Loss",
+    "definition": "One number that measures how wrong a model's predictions are. Training tries to make it smaller."
+  },
+  {
+    "term": "Gradient",
+    "definition": "For each parameter, how much the loss goes up or down when that parameter is nudged slightly. It tells training which way to move."
+  },
+  {
+    "term": "Learning rate",
+    "definition": "How big each training step is. Too small makes training slow; too large makes it overshoot and diverge."
+  },
+  {
+    "term": "Overfitting",
+    "definition": "When a model memorizes its training examples, noise included, and does badly on new data."
+  },
+  {
+    "term": "ReLU",
+    "definition": "Rectified Linear Unit: an activation that turns negative numbers into 0 and leaves positive numbers unchanged."
+  }
+]

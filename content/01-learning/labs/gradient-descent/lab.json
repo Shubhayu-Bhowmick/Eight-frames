@@ -1,0 +1,13 @@
+{
+  "title": "Gradient descent from scratch",
+  "status": "draft",
+  "language": "python",
+  "runtime": "pyodide",
+  "task": "Fill in the four steps of the training loop: predict, measure the loss, compute the gradients, and step the parameters downhill.",
+  "hints": [
+    "A prediction uses both parameters: w times x, plus b.",
+    "The loss is the mean of the squared error. Use np.mean.",
+    "Each step moves a parameter by the learning rate times its gradient."
+  ],
+  "recordedWith": "Python 3, NumPy 2.5"
+}

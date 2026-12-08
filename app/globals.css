@@ -52,3 +52,45 @@ body {
     linear-gradient(90deg, #141414 1px, transparent 1px);
   background-size: 32px 32px;
 }
+
+/* Markdown inside lesson blocks (worked examples, run it). */
+.lesson-prose {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.lesson-prose > * + * {
+  margin-top: 0.9rem;
+}
+.lesson-prose strong {
+  color: var(--ink);
+}
+.lesson-prose ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+}
+.lesson-prose ul {
+  list-style: disc;
+  padding-left: 1.4rem;
+}
+.lesson-prose li + li {
+  margin-top: 0.35rem;
+}
+.lesson-prose code {
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 0.9em;
+  color: var(--ink);
+}
+.lesson-prose pre {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.lesson-prose pre code {
+  font-size: inherit;
+  color: #d4d4d4;
+}

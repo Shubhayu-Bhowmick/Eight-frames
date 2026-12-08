@@ -1,0 +1,68 @@
+---
+title: Why use a model at all?
+group: Why models
+mentalModel: A rule is an instruction you write yourself, and a model is a program that learns its own instructions from examples.
+---
+
+<WhereWeAre>
+This is where the course starts. Before any math, one question: why not just write the program yourself?
+</WhereWeAre>
+
+<Question>
+Why train a model instead of writing `if/else` rules?
+</Question>
+
+<MentalModel>
+Use **rules** when the logic is small, known, and must always be exact. Use a **model** when the pattern is fuzzy, too big to write by hand, or keeps changing over time.
+</MentalModel>
+
+<WorkedExample title="A spam filter written as rules">
+
+Here is how you might start a spam filter by hand:
+
+```python
+if "free money" in email: spam = True
+elif "winner" in email and sender not in contacts: spam = True
+elif ...  # hundreds more, and spammers change their wording every week
+```
+
+The rules grow into thousands of lines and break every time spammers change their wording. A **model** learns its own rules from examples, such as 10,000 emails already labeled "spam" or "not spam".
+
+</WorkedExample>
+
+<Check
+  id="why-models-tax"
+  question="Calculating income tax from a salary: rule or model?"
+  options={["Rule", "Model"]}
+  answer="Rule"
+  hint="Is the logic fixed and exact, or fuzzy and changing?"
+  explanation="Tax follows fixed, exact laws, so you write a rule."
+/>
+
+<Check
+  id="why-models-songs"
+  question="Recommending the next song a listener will like: rule or model?"
+  options={["Rule", "Model"]}
+  answer="Model"
+  hint="Could you write down rules for every person's taste, and does their taste stay the same?"
+  explanation="Taste is different for every person and changes over time, so no one could write those rules by hand."
+/>
+
+<RunIt>
+
+This rule looks fine, but try to predict what it prints before you run it:
+
+```python
+def is_spam(email):
+    if "free money" in email:
+        return True
+    if "winner" in email:
+        return True
+    return False
+
+print(is_spam("You are a WINNER"))
+```
+
+It prints `False`, because the rule only checks lowercase "winner". Hand-written rules miss cases like this all the time.
+
+</RunIt>

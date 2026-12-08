@@ -23,6 +23,14 @@ Every lesson follows the same seven steps: where we are, the question, the menta
 
 Learners can pin sticky notes on any paragraph, widget, or mind-map node.
 
+## Editing the course
+
+All course content lives in [`content/`](content/): one folder per module, one MDX file per topic, numbered in teaching order. You never need to touch the app code to change a lesson. Read [`content/README.md`](content/README.md) for the layout and writing rules, then run:
+
+```bash
+npm run check:content
+```
+
 ## Status
 
 Version 1 is in progress: Modules 1 and 2, no sign-in. Progress and sticky notes are saved in your browser.
@@ -44,5 +52,5 @@ This project uses Next.js 16.5. Its APIs differ from older versions, so read the
 
 - Next.js (App Router), React, TypeScript
 - Tailwind CSS 4
-- MDX for lesson content (coming in milestone 2)
+- MDX for lesson content, loaded from `content/` with `@next/mdx`
 - Pyodide for in-browser Python code labs (coming later)

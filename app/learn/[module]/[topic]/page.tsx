@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
+import { SiteHeader } from "@/components/site-header";
+import { MentalModelBlock, QuestionBlock, WhereWeAreBlock } from "@/components/lesson/blocks";
+import { getCourse, getTopic, topicHref } from "@/lib/content";
+
+export function generateStaticParams() {
+  return getCourse()
+    .modules.filter((m) => m.status === "open")
+    .flatMap((m) => m.topics.map((t) => ({ module: m.slug, topic: t.slug })));
+}
+
+export async function generateMetadata({ params }: PageProps<"/learn/[module]/[topic]">): Promise<Metadata> {
+  const { module: moduleSlug, topic: topicSlug } = await params;
+  const found = getTopic(moduleSlug, topicSlug);
+  if (!found) return {};
+  return { title: `${found.topic.code} ${found.topic.title} · 8 Frames`, description: found.topic.mentalModel };
+}
+
+export default async function TopicPage({ params }: PageProps<"/learn/[module]/[topic]">) {
+  const { module: moduleSlug, topic: topicSlug } = await params;
+  const found = getTopic(moduleSlug, topicSlug);
+  if (!found) notFound();
+  const { module: mod, topic, previous, next } = found;
+
+  const { default: Topic } = await import(`@/content/${mod.folder}/${topic.file}.mdx`);
+
+  const link = (t: typeof previous) => (t ? { title: `${t.code} ${t.title}`, href: topicHref(mod.slug, t.slug) } : undefined);
+
+  // These blocks need the topic's data, so they are bound here.
+  const components = {
+    WhereWeAre: ({ children }: { children: ReactNode }) => (
+      <WhereWeAreBlock previous={link(previous)} next={link(next)}>
+        {children}
+      </WhereWeAreBlock>
+    ),
+    Question: ({ children }: { children: ReactNode }) => <QuestionBlock code={topic.code}>{children}</QuestionBlock>,
+    MentalModel: ({ children }: { children: ReactNode }) => (
+      <MentalModelBlock line={topic.mentalModel}>{children}</MentalModelBlock>
+    ),
+  };
+
+  return (
+    <div className="flex-1">
+      <SiteHeader
+        crumbs={[
+          { label: `Module ${mod.number}: ${mod.title}`, href: `/learn/${mod.slug}` },
+          { label: `${topic.code} ${topic.title}` },
+        ]}
+      />
+      <main className="mx-auto w-full max-w-3xl px-6 py-10 sm:px-8">
+        <article className="flex flex-col gap-8">
+          <Topic components={components} />
+        </article>
+      </main>
+    </div>
+  );
+}
