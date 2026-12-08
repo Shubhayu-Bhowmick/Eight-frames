@@ -54,7 +54,11 @@ function loadTopics(folder: string, moduleSlug: string, moduleNumber: number): T
     .map((f) => {
       const [, num, slug] = f.match(NUMBERED_MDX)!;
       const { data, content } = matter(fs.readFileSync(path.join(dir, f), "utf8"));
-      const checkIds = [...content.matchAll(/<Check\b[\s\S]*?\bid="([^"]+)"/g)].map((m) => m[1]);
+      const checkIds = [
+        ...[...content.matchAll(/<Check\b[\s\S]*?\bid="([^"]+)"/g)].map((m) => m[1]),
+        // A code lab counts as a check: it passes when the learner's code works.
+        ...[...content.matchAll(/<CodeLab\b[^>]*\blab="([^"]+)"/g)].map((m) => `lab:${m[1]}`),
+      ];
       const number = Number(num);
       return {
         slug,

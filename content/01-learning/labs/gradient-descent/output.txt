@@ -1,7 +1,7 @@
-step   0  loss=7.9041  w=0.231  b=0.434
-step  40  loss=0.0501  w=2.890  b=2.017
-step  80  loss=0.0398  w=3.042  b=2.005
-step 120  loss=0.0397  w=3.052  b=2.004
-step 160  loss=0.0397  w=3.052  b=2.004
-step 200  loss=0.0397  w=3.052  b=2.004
-learned w=3.05, b=2.00 (hidden rule: 3, 2)
+step   0  loss=8.3692  w=0.245  b=0.481
+step  40  loss=0.0527  w=2.718  b=2.013
+step  80  loss=0.0372  w=2.914  b=1.972
+step 120  loss=0.0371  w=2.932  b=1.968
+step 160  loss=0.0371  w=2.934  b=1.968
+step 200  loss=0.0371  w=2.934  b=1.968
+learned w=2.93, b=1.97 (hidden rule: 3, 2)

@@ -107,7 +107,8 @@ A short code block and what it prints.
 | `<WorkedExample title="...">` | Yes | Real numbers. Markdown, lists, and code blocks work inside. |
 | `<Interactive name="..." />` | No | A widget from the list below. |
 | `<Check ... />` | Yes, at least one | With `options`, the learner picks one; without, they type an answer. `answer` can be a list of accepted spellings, such as `{["140000", "140,000"]}`. Every `id` must be unique across the course. |
-| `<RunIt>` | Yes | A short code block. |
+| `<RunIt>` | One of these two | A short code block and what it prints. |
+| `<CodeLab lab="..." />` | One of these two | A full code lab from `labs/<name>/`. The learner edits code, it is checked and run for real in the browser, and passing it counts as a check. |
 
 ### Widgets
 
@@ -145,6 +146,22 @@ Learners can pin notes on any paragraph, heading, list item, code block, widget,
 ## Labs
 
 A lab folder needs all four files: `lab.json`, `starter.py`, `solution.py`, and `output.txt`. Record `output.txt` by running `solution.py` for real, and note the versions in `lab.json` under `recordedWith`. Never type an output by hand.
+
+Labs run plain Python in the learner's browser (Pyodide, Python 3.14), so Module 1 labs use only the standard library. Make output deterministic, for example with `random.seed(0)`, so the learner's run can be compared with `output.txt` exactly.
+
+`lab.json` holds the title, the task, hints (shown one at a time), and checks. Checks read the structure of the learner's code before it runs, and each points at a line:
+
+```json
+{ "kind": "no-placeholders", "label": "No ... placeholders left", "message": "Some lines still contain ..." }
+{ "kind": "assigns", "name": "preds", "uses": ["w", "x", "b"], "label": "preds uses w, x, and b", "message": "preds should use w, x, and b." }
+{ "kind": "steps", "name": "w", "uses": ["lr", "grad_w"], "label": "w steps with grad_w", "message": "Step w with its own gradient: w -= lr * grad_w." }
+```
+
+- `no-placeholders`: no `...` is left in the code.
+- `assigns`: the variable `name` is assigned somewhere using every name in `uses`.
+- `steps`: `name -= ...` (or `name = name - ...`) using every name in `uses`.
+
+`label` is shown when a check passes and `message` when it fails. The learner passes when every check passes and the output matches `output.txt`. The solution file is never sent to the browser.
 
 ## Checking your changes
 

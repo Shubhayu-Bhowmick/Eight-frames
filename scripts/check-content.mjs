@@ -7,9 +7,9 @@ import matter from "gray-matter";
 const ROOT = path.join(process.cwd(), "content");
 const NUMBERED = /^(\d{2})-([a-z0-9-]+)$/;
 const NUMBERED_MDX = /^(\d{2})-([a-z0-9-]+)\.mdx$/;
-const REQUIRED_BLOCKS = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Check", "RunIt"];
+const REQUIRED_BLOCKS = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Check"];
 const LAB_FILES = ["lab.json", "starter.py", "solution.py", "output.txt"];
-const BLOCK_ORDER = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Interactive", "Check", "RunIt"];
+const BLOCK_ORDER = ["WhereWeAre", "Question", "MentalModel", "WorkedExample", "Interactive", "Check", "RunIt", "CodeLab"];
 
 // Widget names come from components/widgets/registry.ts.
 const registry = fs.readFileSync(path.join(process.cwd(), "components/widgets/registry.ts"), "utf8");
@@ -82,6 +82,13 @@ for (const folder of moduleFolders) {
       fail(file, `group "${data.group}" is not one of this module's groups: ${mod.groups.join(", ")}`);
     for (const block of REQUIRED_BLOCKS) if (!new RegExp(`<${block}[\\s>/]`).test(content)) fail(file, `is missing a <${block}> block`);
 
+    // The last step is <RunIt> or a <CodeLab>, and a CodeLab must point at a real lab.
+    if (!/<RunIt[\s>]/.test(content) && !/<CodeLab[\s/]/.test(content)) fail(file, "is missing a <RunIt> or <CodeLab> block");
+    for (const m of content.matchAll(/<CodeLab\b[^>]*\blab="([^"]+)"/g)) {
+      const labJson = path.join(dir, "labs", m[1], "lab.json");
+      if (!fs.existsSync(labJson)) fail(file, `<CodeLab lab="${m[1]}"> has no folder at ${where}/labs/${m[1]}`);
+    }
+
     // Blocks must appear in the lesson order (several Check blocks in a row are fine).
     const seen = [...content.matchAll(/<([A-Z][A-Za-z]+)[\s>/]/g)].map((m) => m[1]).filter((b) => BLOCK_ORDER.includes(b));
     for (let i = 1; i < seen.length; i++) {
@@ -109,7 +116,15 @@ for (const folder of moduleFolders) {
       const labWhere = `${where}/labs/${lab.name}`;
       for (const need of LAB_FILES) if (!fs.existsSync(path.join(labsDir, lab.name, need))) fail(labWhere, `is missing ${need}`);
       const meta = fs.existsSync(path.join(labsDir, lab.name, "lab.json")) ? readJson(path.join(labsDir, lab.name, "lab.json")) : null;
-      if (meta) for (const key of ["title", "task"]) if (!meta[key]) fail(`${labWhere}/lab.json`, `is missing "${key}"`);
+      if (meta) {
+        for (const key of ["title", "task"]) if (!meta[key]) fail(`${labWhere}/lab.json`, `is missing "${key}"`);
+        if (!Array.isArray(meta.checks) || meta.checks.length === 0) fail(`${labWhere}/lab.json`, `needs a "checks" list`);
+        for (const c of meta.checks ?? []) {
+          if (!["no-placeholders", "assigns", "steps"].includes(c.kind)) fail(`${labWhere}/lab.json`, `unknown check kind "${c.kind}"`);
+          if (!c.message) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no message`);
+          if (!c.label) fail(`${labWhere}/lab.json`, `a check of kind "${c.kind}" has no label (shown when it passes)`);
+        }
+      }
     }
   }
 }

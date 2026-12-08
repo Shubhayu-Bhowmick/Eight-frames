@@ -1,0 +1,60 @@
+---
+title: "The gradient: which way to adjust"
+group: The training loop
+mentalModel: The gradient tells each parameter which way to move, and how strongly, to make the loss smaller.
+---
+
+<WhereWeAre>
+In 1.3, the loss measured how wrong the model is. Now the model needs to know which way to change each parameter to fix it.
+</WhereWeAre>
+
+<Question>
+With millions of parameters, how does a model know which way to turn each one?
+</Question>
+
+<MentalModel>
+Plot the loss against one parameter and you get a bowl. The **gradient** is the slope of the bowl where you stand: positive means move left, negative means move right, and steeper means farther from the bottom. Training moves every parameter against its gradient, which is called **gradient descent**.
+</MentalModel>
+
+<WorkedExample title="Reading the slope">
+
+Take the model `y = w × x` and one example, `x = 2` and `y = 10`, so the best value is `w = 5`. For squared error, the gradient is `2 × error × x`.
+
+- At `w = 7`: the prediction is 14, the error is 4, and the gradient is `2 × 4 × 2 = 16`. It is positive, so `w` should decrease.
+- At `w = 9`: the error is 8 and the gradient is 32, twice as steep, because `w` is farther from 5.
+- At `w = 5`: the error is 0, so the gradient is 0. That is the bottom of the bowl.
+
+</WorkedExample>
+
+<Interactive name="loss-bowl" />
+
+<Check
+  id="gradient-at-three"
+  question="Same example (x = 2, y = 10). What is the gradient at w = 3?"
+  answer={["-16", "−16"]}
+  hint="The prediction is 3 × 2. The error is the prediction minus 10. Then use 2 × error × x."
+  explanation="The prediction is 6, the error is −4, and the gradient is 2 × (−4) × 2 = −16. It is negative, so w should increase."
+/>
+
+<Check
+  id="gradient-direction"
+  question="A parameter's gradient is +12. Which way should training move it?"
+  options={["Increase it", "Decrease it"]}
+  answer="Decrease it"
+  hint="Training moves against the gradient."
+  explanation="A positive gradient means the loss rises as the parameter grows, so training decreases it."
+/>
+
+<RunIt>
+
+```python
+x, y = 2, 10
+for w in [3, 5, 7, 9]:
+    error = w * x - y
+    gradient = 2 * error * x
+    print(w, gradient)
+```
+
+This prints `3 -16`, `5 0`, `7 16`, and `9 32`: the farther from 5, the steeper the slope.
+
+</RunIt>

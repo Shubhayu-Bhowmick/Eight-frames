@@ -1,0 +1,61 @@
+---
+title: "Learning rate: how far to step"
+group: The training loop
+mentalModel: The learning rate sets how big each step is; too small and training crawls, too big and it overshoots and blows up.
+---
+
+<WhereWeAre>
+In 1.4, the gradient said which way to move. This topic decides how far.
+</WhereWeAre>
+
+<Question>
+If the gradient says which way to go, how big should each step be?
+</Question>
+
+<MentalModel>
+Each step changes a parameter by `learning rate × gradient`. Because the gradient grows with the error, a step that overshoots lands somewhere steeper, and the next step overshoots even more. That runaway is called **divergence**, and a smaller learning rate stops it.
+</MentalModel>
+
+<WorkedExample title="A small step and a big step">
+
+Same example as 1.4 (`x = 2`, `y = 10`, best `w = 5`). Start at `w = 4`, where the gradient is `2 × (−2) × 2 = −8`.
+
+1. With a learning rate of **0.1**: `w = 4 − 0.1 × (−8) = 4.8`. That is closer to 5.
+2. With a learning rate of **0.5**: `w = 4 − 0.5 × (−8) = 8`. It overshoots past 5.
+3. At `w = 8` the gradient is `2 × 6 × 2 = 24`, so the next big step gives `w = 8 − 0.5 × 24 = −4`, even farther away.
+
+</WorkedExample>
+
+<Interactive name="step-size" />
+
+<Check
+  id="learning-rate-diverging"
+  question="Your training loss jumps around and gets bigger every step. What should you change?"
+  options={["Make the learning rate smaller", "Make the learning rate larger", "Train for more steps"]}
+  answer="Make the learning rate smaller"
+  hint="Growing loss means each step overshoots by more than the last."
+  explanation="The steps are too big and keep overshooting. A smaller learning rate shrinks every step."
+/>
+
+<Check
+  id="learning-rate-one-step"
+  question="From w = 4 with a gradient of −8, what is w after one step with a learning rate of 0.25?"
+  answer={["6", "6.0"]}
+  hint="New w = old w − learning rate × gradient."
+  explanation="4 − 0.25 × (−8) = 4 + 2 = 6."
+/>
+
+<RunIt>
+
+```python
+x, y = 2, 10
+for lr in [0.1, 0.5]:
+    w = 4.0
+    for step in range(4):
+        w -= lr * 2 * (w * x - y) * x
+    print(lr, round(w, 2))
+```
+
+This prints `0.1 5.0`, close to the best value, and `0.5 -76.0`, which has blown up after just four steps.
+
+</RunIt>

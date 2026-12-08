@@ -33,12 +33,13 @@ export type SavedState = {
   progress: Record<string, TopicStatus>; // key: "<module>/<topic>"
   checks: Record<string, CheckRecord>; // key: check id
   notes: Note[];
+  labs: Record<string, { code: string; updatedAt: string }>; // key: lab name
 };
 
 const KEY = "8frames:v1";
 const CHANGE_EVENT = "8frames:change";
 
-const empty = (): SavedState => ({ version: 1, progress: {}, checks: {}, notes: [] });
+const empty = (): SavedState => ({ version: 1, progress: {}, checks: {}, notes: [], labs: {} });
 
 let cache: SavedState | null = null;
 let cacheRaw: string | null = null;
@@ -123,6 +124,11 @@ export function recordCheck(checkId: string, answer: string, correct: boolean) {
   save({ ...state, checks: { ...state.checks, [checkId]: record } });
 }
 
+export function saveLabCode(lab: string, code: string) {
+  const state = getState();
+  save({ ...state, labs: { ...state.labs, [lab]: { code, updatedAt: new Date().toISOString() } } });
+}
+
 export function resetProgress() {
   const state = getState();
   save({ ...state, progress: {}, checks: {} });
@@ -198,6 +204,11 @@ export function importState(json: string): { notes: number; topics: number } {
     if (!mine || (v.correct && !mine.correct)) checks[k] = v;
   }
 
-  save({ ...state, notes: [...notes.values()], progress, checks });
+  const labs = { ...state.labs };
+  for (const [k, v] of Object.entries(d.labs ?? {})) {
+    if (!labs[k] || String(v.updatedAt) > String(labs[k].updatedAt)) labs[k] = v;
+  }
+
+  save({ ...state, notes: [...notes.values()], progress, checks, labs });
   return { notes: d.notes.length, topics: Object.keys(d.progress ?? {}).length };
 }

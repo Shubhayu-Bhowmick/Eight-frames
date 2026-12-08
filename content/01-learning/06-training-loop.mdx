@@ -1,0 +1,42 @@
+---
+title: The training loop
+group: The training loop
+mentalModel: "Training is one loop repeated many times: predict, measure the loss, compute the gradients, and step every parameter downhill."
+---
+
+<WhereWeAre>
+You now have every piece: parameters (1.2), the loss (1.3), the gradient (1.4), and the learning rate (1.5). This topic puts them into one loop.
+</WhereWeAre>
+
+<Question>
+How do those pieces fit together to actually train a model?
+</Question>
+
+<MentalModel>
+Each pass through the loop moves the parameters a little closer to values that fit the data. After enough passes the loss stops falling, and the model has learned. The loop is the same for a straight line and for a large language model; only the size changes.
+</MentalModel>
+
+<WorkedExample title="One round by hand">
+
+Start with `w = 0`, `b = 0`, one example `x = 1, y = 5`, and a learning rate of `0.1`.
+
+1. **Predict:** `0 × 1 + 0 = 0`.
+2. **Measure:** the error is `0 − 5 = −5`, so the loss is `(−5)² = 25`.
+3. **Gradients:** `grad_w = 2 × (−5) × 1 = −10`, and `grad_b = 2 × (−5) = −10`.
+4. **Step:** `w = 0 − 0.1 × (−10) = 1`, and `b = 0 − 0.1 × (−10) = 1`.
+
+The new prediction is `1 × 1 + 1 = 2`, so the loss falls from **25** to **9** after one round.
+
+</WorkedExample>
+
+<Interactive name="training-loop" />
+
+<Check
+  id="training-loop-round-two"
+  question="Run a second round from w = 1, b = 1 (same example, same learning rate). What is the loss after that round?"
+  answer={["3.24"]}
+  hint="Predict 2, so the error is −3. Both gradients are 2 × (−3) = −6, so w and b each become 1.6. Predict again and square the new error."
+  explanation="The new prediction is 1.6 × 1 + 1.6 = 3.2, the error is −1.8, and (−1.8)² = 3.24. The loss went 25 → 9 → 3.24."
+/>
+
+<CodeLab lab="gradient-descent" />

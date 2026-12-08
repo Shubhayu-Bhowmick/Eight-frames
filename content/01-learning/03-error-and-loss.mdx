@@ -1,0 +1,64 @@
+---
+title: "Error and loss: measuring how wrong"
+group: The training loop
+mentalModel: The loss turns every error into one number that says how wrong the model is, and training tries to make it smaller.
+---
+
+<WhereWeAre>
+In 1.2, parameters made a prediction. Before a model can improve, it has to know how wrong that prediction was.
+</WhereWeAre>
+
+<Question>
+How does a model measure how wrong it is?
+</Question>
+
+<MentalModel>
+For each example, the **error** is the prediction minus the real answer. Squaring each error makes every error positive and punishes big misses far more than small ones. The **loss** is the average of those squared errors, called the mean squared error.
+</MentalModel>
+
+<WorkedExample title="Three predictions">
+
+A model predicts three house prices, in thousands:
+
+| Prediction | Real price | Error | Error² |
+|---|---|---|---|
+| 12 | 10 | 2 | 4 |
+| 7 | 8 | −1 | 1 |
+| 20 | 14 | 6 | 36 |
+
+The loss is `(4 + 1 + 36) ÷ 3 ≈ 13.67`. The single error of 6 contributes 36 of the 41, which is why squaring makes big mistakes stand out.
+
+</WorkedExample>
+
+<Interactive name="loss-bars" />
+
+<Check
+  id="loss-two-errors"
+  question="A model's errors are 3 and −1. What is the mean squared error?"
+  answer={["5", "5.0"]}
+  hint="Square each error first, then take the average of the squares."
+  explanation="3² = 9 and (−1)² = 1, so the average is (9 + 1) ÷ 2 = 5."
+/>
+
+<Check
+  id="loss-big-vs-small"
+  question="Which adds more to the loss: one error of 4, or four errors of 1?"
+  options={["One error of 4", "Four errors of 1", "They add the same"]}
+  answer="One error of 4"
+  hint="Square each error before adding them up."
+  explanation="One error of 4 adds 4² = 16, while four errors of 1 add 1 + 1 + 1 + 1 = 4."
+/>
+
+<RunIt>
+
+```python
+preds = [12, 7, 20]
+real = [10, 8, 14]
+errors = [p - r for p, r in zip(preds, real)]
+loss = sum(e * e for e in errors) / len(errors)
+print(errors, round(loss, 2))
+```
+
+This prints `[2, -1, 6] 13.67`, the same as the table above.
+
+</RunIt>

@@ -1,13 +1,82 @@
 {
   "title": "Gradient descent from scratch",
-  "status": "draft",
   "language": "python",
   "runtime": "pyodide",
-  "task": "Fill in the four steps of the training loop: predict, measure the loss, compute the gradients, and step the parameters downhill.",
+  "task": "Fill in the six lines marked with ... so the loop predicts, measures the loss, computes both gradients, and steps w and b downhill. When it works, w and b should land near the hidden rule: 3 and 2.",
   "hints": [
-    "A prediction uses both parameters: w times x, plus b.",
-    "The loss is the mean of the squared error. Use np.mean.",
-    "Each step moves a parameter by the learning rate times its gradient."
+    "A prediction uses both parameters: w * x + b, for every x. A list comprehension like [w * x + b for x in xs] does it in one line.",
+    "The loss is the average of each error squared: add up e * e for every e in errs, then divide by n.",
+    "The gradient for w is 2 times the average of error times x; the gradient for b is 2 times the average error.",
+    "Each step moves a parameter by the learning rate times its gradient: w -= lr * grad_w."
   ],
-  "recordedWith": "Python 3, NumPy 2.5"
+  "checks": [
+    {
+      "kind": "no-placeholders",
+      "label": "No ... placeholders left",
+      "message": "Some lines still contain ... Replace each one with real code."
+    },
+    {
+      "kind": "assigns",
+      "name": "preds",
+      "uses": [
+        "w",
+        "x",
+        "b"
+      ],
+      "label": "preds uses w, x, and b",
+      "message": "preds should use w, x, and b: predict w * x + b for every x."
+    },
+    {
+      "kind": "assigns",
+      "name": "loss",
+      "uses": [
+        "errs",
+        "n"
+      ],
+      "label": "loss averages the squared errors",
+      "message": "loss should average the squared errors: use errs, and divide by n."
+    },
+    {
+      "kind": "assigns",
+      "name": "grad_w",
+      "uses": [
+        "errs",
+        "xs",
+        "n"
+      ],
+      "label": "grad_w uses the errors and xs",
+      "message": "grad_w needs the errors, the inputs xs, and n: 2 * sum(e * x ...) / n."
+    },
+    {
+      "kind": "assigns",
+      "name": "grad_b",
+      "uses": [
+        "errs",
+        "n"
+      ],
+      "label": "grad_b uses the errors",
+      "message": "grad_b needs the errors and n: 2 * sum(errs) / n."
+    },
+    {
+      "kind": "steps",
+      "name": "w",
+      "uses": [
+        "lr",
+        "grad_w"
+      ],
+      "label": "w steps with grad_w",
+      "message": "Step w with its own gradient: w -= lr * grad_w."
+    },
+    {
+      "kind": "steps",
+      "name": "b",
+      "uses": [
+        "lr",
+        "grad_b"
+      ],
+      "label": "b steps with grad_b",
+      "message": "Step b with its own gradient: b -= lr * grad_b."
+    }
+  ],
+  "recordedWith": "Python 3.13 (the same random numbers as Pyodide's Python 3.14)"
 }

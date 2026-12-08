@@ -6,7 +6,9 @@ import { MentalModelBlock, QuestionBlock, WhereWeAreBlock } from "@/components/l
 import { TopicFooter, TopicSidebar } from "@/components/lesson/topic-nav";
 import { TopicTracker } from "@/components/progress/progress";
 import { StickyLayer } from "@/components/notes/sticky-layer";
+import { CodeLab } from "@/components/labs/code-lab";
 import { getCourse, getTopic, topicHref } from "@/lib/content";
+import { getLab } from "@/lib/labs";
 
 export function generateStaticParams() {
   return getCourse()
@@ -42,6 +44,15 @@ export default async function TopicPage({ params }: PageProps<"/learn/[module]/[
     MentalModel: ({ children }: { children: ReactNode }) => (
       <MentalModelBlock line={topic.mentalModel}>{children}</MentalModelBlock>
     ),
+    CodeLab: ({ lab }: { lab: string }) => {
+      const data = getLab(mod.folder, lab);
+      return (
+        <section data-anchor={`lab:${lab}`} aria-label="Code lab">
+          <h2 className="mb-3 font-display text-xl font-semibold">Code lab: {data?.title ?? lab}</h2>
+          {data ? <CodeLab lab={data} /> : <p className="text-ink-muted">This lab is missing.</p>}
+        </section>
+      );
+    },
   };
 
   return (
